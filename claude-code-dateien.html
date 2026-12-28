@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Dateien</title>
+<meta name="claude:search" content="Interaktives deutsches Cheat Sheet zu allen Eingabedateien von Claude Code, etwa CLAUDE.md, settings.json, Skills, Subagents, Hooks, MCP und Plugins. Man klickt im Dateibaum auf eine Datei und sieht Zweck, Ladezeitpunkt, Beispiel, gängige Praxis und wer welche Inhalte beisteuert. Suche und Rollenfilter, weißer Grund mit ultramarinblauem Kopf. Auch: Referenz, Spickzettel, file explorer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf4);--dim:light-dark(#57545f,#aaa8ba);--line:light-dark(#d9d9e0,#30324a);--soft:light-dark(#f1f1f5,#181a2a);--blue:light-dark(#1d2bd8,#a3abff);--field:light-dark(#1d2bd8,#1a2392);--sel:light-dark(#1d2bd8,#3a47e0);--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:500}
+h2{font-size:clamp(26px,3vw,34px);font-weight:500}
+p{margin:0;max-width:68ch}
+code,pre{font-family:var(--mono);font-size:.9em}
+code{overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+header{background:var(--field);color:#fff}
+header :focus-visible{outline-color:#fff}
+header p{margin:12px 0 24px;font-size:17px}
+#q{width:100%;max-width:560px;height:48px;padding:0 16px;font-size:16px;background:#fff;color:#14110f;border:0;border-radius:4px}
+#q::placeholder{color:#5d5a66}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.chips span{font-size:14px;margin-right:4px}
+.chips button{min-height:44px;padding:0 14px;border-radius:4px;border:1px solid #ffffff80;background:none;font-size:15px}
+.chips button[aria-pressed=true]{background:#fff;color:#1d2bd8;border-color:#fff;font-weight:600}
+
+#ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,3vw,48px);align-items:start}
+.root{margin-bottom:28px}
+.root h2{font-size:23px}
+.root>p{color:var(--dim);font-size:14px;margin:4px 0 8px}
+.base{font:600 14px var(--mono);overflow-wrap:anywhere;padding:8px 0;border-top:2px solid var(--ink);margin-top:8px}
+.os{display:flex;gap:6px;margin:8px 0}
+.os button{min-height:44px;padding:0 12px;border:1px solid var(--line);background:none;border-radius:4px;font-size:14px}
+.os button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;border:0;background:none;text-align:left;padding:0 10px 0 0;border-radius:4px}
+.row i{align-self:stretch;flex:0 0 18px;border-left:1px solid var(--line);margin-left:6px;margin-right:-6px}
+.row b{font:500 14px var(--mono);flex:1;overflow-wrap:anywhere;padding-left:6px}
+.row small{font-size:13px;color:var(--dim);text-align:right}
+div.row b{color:var(--dim);font-weight:400}
+button.row:hover{background:var(--soft)}
+button.row[aria-current=true]{background:var(--sel);color:#fff}
+button.row[aria-current=true] small{color:#fff}
+button.row[aria-current=true] i{border-color:transparent}
+
+#det{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:0 4px 8px}
+#det h3{font:600 clamp(19px,2.2vw,25px)/1.25 var(--mono);overflow-wrap:anywhere}
+#det .path{font:14px var(--mono);color:var(--dim);overflow-wrap:anywhere;margin-top:6px}
+#det .lead{font-size:18px;margin:14px 0 18px}
+dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);margin:0 0 20px;font-size:15px;border-top:1px solid var(--line)}
+dt,dd{padding:8px 0;margin:0;border-bottom:1px solid var(--line)}dt{color:var(--dim)}
+h4{font-size:16px;margin:0 0 6px}
+#det ul{margin:0 0 20px;padding-left:20px}#det li{margin:4px 0;max-width:68ch}
+#det .who{list-style:none;padding:0}
+.who li{display:grid;grid-template-columns:8.5em minmax(0,1fr);font-size:15px;gap:0}
+.who strong{font-weight:600}.who li:first-child strong{color:var(--blue)}
+.exh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.exh h4{margin:0}
+.exh button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;border-radius:4px;font-size:14px}
+pre{overflow-x:auto;background:var(--soft);padding:14px 16px;margin:6px 0 20px;border-radius:4px;font-size:13.5px;line-height:1.55;tab-size:2}
+a{color:var(--blue)}
+
+.grey{background:var(--soft)}
+section h2+p{margin:10px 0 24px;color:var(--dim)}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:40px}
+.need button,.files button{border:0;background:none;text-align:left;padding:0}
+.need button{display:flex;flex-direction:column;justify-content:flex-start;padding:12px 0;border-top:1px solid var(--line);min-height:44px}
+.need button span{display:block;color:var(--blue);font:500 14px var(--mono);overflow-wrap:anywhere}
+.need button:hover span,.files button:hover{text-decoration:underline}
+.ord{display:grid;grid-template-columns:11em minmax(0,1fr);gap:6px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.ord ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;font-size:14px}
+.ord li{padding:6px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.ord li:first-child{background:var(--sel);color:#fff;border-color:var(--sel)}
+.ord .add li:first-child{background:var(--bg);color:inherit;border-color:var(--line)}
+.ord p{grid-column:2;font-size:14px;color:var(--dim)}
+.role{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:8px 40px;padding:18px 0;border-top:1px solid var(--line)}
+.role h3{font-size:21px;margin-bottom:6px}.role p{font-size:15px}
+.files{display:flex;flex-wrap:wrap;gap:0 18px;align-content:start}
+.files button{color:var(--blue);font:500 14px var(--mono);min-height:36px;overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--dim)}footer p+p{margin-top:8px}
+
+@media(max-width:859px){
+ #ex{grid-template-columns:minmax(0,1fr)}
+ #det{position:static;max-height:none;padding:18px 0 10px;margin-bottom:12px;border-bottom:2px solid var(--sel)}
+ .row{min-height:44px}
+ .role,.ord{grid-template-columns:minmax(0,1fr)}.ord p{grid-column:1}
+}
+@media(max-width:480px){dl,.who li{grid-template-columns:7.6em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Welche Datei steuert was in Claude Code?</h1>
+<p>Alle Dateien, die Claude Code als Eingabe liest, geordnet nach ihrem Platz im Dateisystem. Datei anklicken für Zweck, Beispiel, Praxis und Zuständigkeit.</p>
+<input id="q" type="search" placeholder="Suchen, z. B. hooks, .env, Berechtigung" aria-label="Dateien durchsuchen">
+<div class="chips" id="roles" role="group" aria-label="Nach Rolle filtern"></div>
+</div></header>
+
+<main>
+<div class="band"><div class="in" id="ex">
+<div><div id="tree"></div><p id="none" hidden>Keine Datei passt zu Suche und Rolle.</p></div>
+<article id="det" aria-live="polite" tabindex="-1"></article>
+</div></div>
+
+<section class="band grey"><div class="in">
+<h2>Vom Anliegen zur Datei</h2>
+<p>Faustregel: Was Claude wissen soll, gehört in Markdown. Was garantiert passieren muss, gehört in Einstellungen oder Hooks.</p>
+<div class="need" id="need"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Bei Konflikten gewinnt die blaue Ebene</h2>
+<p>Die Reihenfolge ist je Dateityp verschieden. Links steht jeweils die stärkste Ebene.</p>
+<div id="ord"></div>
+</div></section>
+
+<section class="band grey"><div class="in">
+<h2>Wer steuert was bei</h2>
+<p>Übliche Aufteilung in Teams. Das ist eine Praxisempfehlung, keine Vorgabe von Claude Code.</p>
+<div id="who"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+<p>Stand Dezember 2026, abgeglichen mit der <a href="https://code.claude.com/docs/en/claude-directory">offiziellen Dokumentation</a>. Projektnamen, Befehle und Adressen in den Beispielen sind erfunden.</p>
+<p>Was gerade geladen ist, zeigen in der Sitzung <code>/context</code>, <code>/memory</code>, <code>/status</code>, <code>/hooks</code> und <code>/mcp</code>.</p>
+</div></footer>
+
+<script type="text/plain" id="samples">
+=== m-claude
+# Vorgaben der Beispiel AG
+
+- Keine Kundendaten in Code, Tests oder Commits.
+- Neue Abhängigkeiten nur aus dem internen Registry-Spiegel.
+- Sicherheitsfragen: Verweise auf das Security-Team.
+=== m-settings
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./secrets/**)"],
+    "ask": ["Bash(git push *)"]
+  },
+  "allowManagedHooksOnly": true
+}
+=== m-dropin
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp"
+  }
+}
+=== m-mcp
+{
+  "mcpServers": {
+    "wiki": {
+      "type": "http",
+      "url": "https://mcp.example.com/wiki"
+    }
+  }
+}
+=== m-dir
+/etc/claude-code/.claude/
+├── skills/security-check/SKILL.md
+├── agents/compliance-reviewer.md
+└── output-styles/firmenstil.md
+=== h-claude
+# Persönliche Vorlieben
+
+- Antworte auf Deutsch, Code und Commits auf Englisch.
+- Erkläre kurz das Warum, bevor du größere Umbauten startest.
+- Nutze pnpm statt npm, wenn das Projekt nichts anderes vorgibt.
+=== h-settings
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "sonnet",
+  "permissions": {
+    "allow": ["Bash(git status)", "Bash(git diff *)"]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh"
+  }
+}
+=== h-json
+{
+  "mcpServers": {
+    "notizen": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@example/notes-mcp"]
+    }
+  }
+}
+
+# Besser per Befehl statt von Hand:
+claude mcp add --scope user notizen -- npx -y @example/notes-mcp
+=== h-rules
+# ~/.claude/rules/arbeitsweise.md
+
+- Erst den fehlschlagenden Test, dann den Fix.
+- Kleine Commits, je ein Thema.
+=== h-skills
+---
+name: standup
+description: Fasst meine Commits seit gestern als Standup-Notiz zusammen. Nutzen bei "Standup" oder "was habe ich gestern gemacht".
+allowed-tools: Bash(git log *)
+---
+Lies `git log --since=yesterday --author="$(git config user.email)"`.
+Gib drei Abschnitte aus: Erledigt, Heute, Blocker.
+=== h-agents
+---
+name: erklaerer
+description: Erklärt unbekannten Code Schritt für Schritt. Nutzen, wenn ich ein Modul verstehen will.
+tools: Read, Grep, Glob
+---
+Erkläre zuerst den Zweck, dann den Datenfluss, dann Sonderfälle.
+Verweise immer auf Datei und Zeile.
+=== h-memory
+# MEMORY.md
+
+- [Testdatenbank](testdatenbank.md): Integrationstests brauchen Redis
+- [Stil](stil.md): keine Default-Exports gewünscht
+=== h-status
+#!/bin/bash
+input=$(cat)
+model=$(echo "$input" | jq -r '.model.display_name')
+pct=$(echo "$input" | jq -r '.context_window.used_percentage // 0')
+echo "$model | Kontext ${pct}%"
+=== h-keys
+{
+  "bindings": [
+    {
+      "context": "Chat",
+      "bindings": {
+        "ctrl+e": "chat:externalEditor",
+        "ctrl+s": null
+      }
+    }
+  ]
+}
+=== h-themes
+{
+  "name": "Dracula",
+  "base": "dark",
+  "overrides": {
+    "claude": "#bd93f9",
+    "error": "#ff5555",
+    "success": "#50fa7b"
+  }
+}
+=== p-claude
+# Webshop
+
+## Befehle
+- Tests: `pnpm test`, einzeln: `pnpm test -- cart`
+- Vor jedem Commit: `pnpm lint && pnpm typecheck`
+
+## Architektur
+- `src/api`: HTTP-Handler, ohne Geschäftslogik
+- `src/domain`: Geschäftsregeln, ohne Framework-Importe
+
+## Regeln
+- Geldbeträge immer als Integer in Cent.
+- Details zum Datenmodell: @docs/datenmodell.md
+=== p-local
+# Meine lokale Umgebung
+
+- Dev-Server läuft auf Port 4001.
+- Testkonto: anna@example.com
+- Ich arbeite gerade am Checkout, Ordner `src/checkout`.
+=== p-agents
+# AGENTS.md
+- Build: `make build`, Tests: `make test`
+- Python 3.12, Typannotationen sind Pflicht.
+
+# CLAUDE.md, wenn beide gebraucht werden
+@AGENTS.md
+
+- Für größere Änderungen zuerst den Plan-Modus nutzen.
+=== p-import
+# In CLAUDE.md:
+Architektur: @docs/architektur.md
+Persönliches: @~/.claude/webshop-notizen.md
+
+# Kein Import, nur ein Verweis (spart Kontext):
+Bei Migrationen zuerst `docs/migrationen.md` lesen.
+=== p-sub
+# packages/api
+
+- Jeder Endpunkt braucht ein Zod-Schema in `schemas/`.
+- Fehler als Problem-JSON (RFC 9457) zurückgeben.
+- Tests nur für dieses Paket: `pnpm --filter api test`
+=== p-mcp
+{
+  "mcpServers": {
+    "tickets": {
+      "type": "http",
+      "url": "https://mcp.example.com/tickets",
+      "headers": { "Authorization": "Bearer ${TICKET_TOKEN}" }
+    },
+    "db": {
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/db-mcp.js"],
+      "env": { "DB_URL": "${DB_URL:-postgres://localhost/dev}" }
+    }
+  }
+}
+=== p-wt
+.env
+.env.local
+config/secrets.json
+=== p-settings
+{
+  "permissions": {
+    "allow": ["Bash(pnpm test *)", "Bash(pnpm lint)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env)"]
+  },
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{
+        "type": "command",
+        "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh"
+      }]
+    }]
+  }
+}
+=== p-slocal
+{
+  "permissions": {
+    "allow": ["Bash(docker compose up *)"]
+  },
+  "env": { "LOG_LEVEL": "debug" }
+}
+=== p-rules
+---
+paths:
+  - "src/api/**/*.ts"
+---
+# API-Regeln
+
+- Eingaben immer mit Zod prüfen.
+- Keine Stacktraces in Antworten.
+=== p-skills
+---
+name: release
+description: Erstellt ein Release mit Changelog und Tag.
+argument-hint: "[version]"
+disable-model-invocation: true
+---
+1. Prüfe, dass `pnpm test` grün ist.
+2. Ergänze CHANGELOG.md für Version $ARGUMENTS,
+   Format siehe [vorlage.md](vorlage.md).
+3. Zeige den Diff und warte auf Freigabe.
+4. Setze den Tag v$ARGUMENTS.
+=== p-cmd
+---
+description: Behebt ein GitHub-Issue
+argument-hint: "[nummer]"
+---
+Lies Issue $ARGUMENTS mit `gh issue view`, schreibe einen
+fehlschlagenden Test und behebe dann die Ursache.
+=== p-agentsdir
+---
+name: security-reviewer
+description: Prüft Änderungen auf Sicherheitslücken. Nach Änderungen an Auth, Uploads oder SQL einsetzen.
+tools: Read, Grep, Glob
+model: opus
+---
+Du prüfst Code auf Injection, fehlende Autorisierung und Secrets.
+Melde je Fund: Datei:Zeile, Risiko, konkreter Fix.
+Keine Stilhinweise.
+=== p-hooks
+#!/bin/bash
+# .claude/hooks/schutz.sh, als PreToolUse-Hook für Edit|Write
+file=$(jq -r '.tool_input.file_path')
+if [[ "$file" == */migrations/* ]]; then
+  echo "Bestehende Migrationen nicht ändern, neue anlegen." >&2
+  exit 2   # blockiert, Text geht an Claude
+fi
+exit 0
+=== p-styles
+---
+name: Mentor
+description: Erklärt Entscheidungen und lässt Übungsteile offen
+keep-coding-instructions: true
+---
+Erkläre nach jeder Änderung in zwei Sätzen das Warum.
+Schlage am Ende eine kleine Übung vor.
+=== p-flow
+export const meta = {
+  name: 'audit-routes',
+  description: 'Prüft alle Routen auf fehlende Authentifizierung'
+}
+const found = await agent('Liste alle .ts-Dateien unter src/routes/.', {
+  schema: {
+    type: 'object',
+    properties: { files: { type: 'array', items: { type: 'string' } } },
+    required: ['files']
+  }
+})
+const audits = await pipeline(found.files,
+  file => agent(`Prüfe ${file} auf fehlende Auth.`, { label: file }))
+return audits.filter(Boolean)
+=== p-loop
+Prüfe den aktuellen Branch:
+- CI rot: Ursache suchen und beheben.
+- Offene Review-Kommentare: beantworten oder umsetzen.
+- Alles grün: nur "nichts zu tun" melden.
+=== p-amem
+# MEMORY.md des security-reviewer
+
+- Auth-Prüfung sitzt zentral in src/middleware/auth.ts
+- Falscher Alarm: SQL in scripts/seed.ts ist nur lokal
+=== g-plugin
+{
+  "name": "team-tools",
+  "version": "1.2.0",
+  "description": "Review- und Release-Abläufe des Shop-Teams",
+  "author": { "name": "Shop-Team" }
+}
+=== g-market
+{
+  "name": "beispiel-ag",
+  "owner": { "name": "Plattform-Team" },
+  "plugins": [
+    { "name": "team-tools", "source": "./plugins/team-tools" }
+  ]
+}
+
+# In .claude/settings.json der Projekte:
+{
+  "extraKnownMarketplaces": {
+    "beispiel-ag": {
+      "source": { "source": "github", "repo": "beispiel-ag/claude-plugins" }
+    }
+  },
+  "enabledPlugins": { "team-tools@beispiel-ag": true }
+}
+=== g-comp
+team-tools/
+├── .claude-plugin/plugin.json
+├── skills/release/SKILL.md      → /team-tools:release
+├── agents/reviewer.md
+├── output-styles/  workflows/  themes/
+└── bin/shop-cli                 → im PATH des Bash-Tools
+=== g-hooks
+{
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{
+        "type": "command",
+        "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/format.sh"
+      }]
+    }]
+  }
+}
+=== g-mcp
+{
+  "mcpServers": {
+    "shop": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/index.js"]
+    }
+  }
+}
+=== g-lsp
+{
+  "go": {
+    "command": "gopls",
+    "args": ["serve"],
+    "extensionToLanguage": { ".go": "go" }
+  }
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const EX={};$('samples').textContent.split(/^=== /m).slice(1).forEach(b=>{const n=b.indexOf('\n');EX[b.slice(0,n).trim()]=b.slice(n+1).trimEnd()});
+const DOC='https://code.claude.com/docs/en/';
+const ROLES={
+ org:['Org / IT','Setzt verbindliche Grenzen: Sicherheit, Compliance, erlaubte Werkzeuge. Verteilt per MDM oder Admin-Konsole.'],
+ lead:['Tech Lead','Kuratiert die geteilten Projektdateien, entscheidet über Berechtigungen und hält Anweisungen kurz.'],
+ team:['Team','Ergänzt Befehle, Konventionen und Stolperfallen aus dem Alltag, per Pull Request wie bei Code.'],
+ fach:['Fachexperten','Security, QA, DevOps und Architektur liefern Spezialwissen als Regeln, Skills, Subagents und Hooks.'],
+ ich:['Einzelperson','Pflegt eigene Vorlieben, lokale Umgebung und Bedienung. Bleibt außerhalb des Repos.'],
+ claude:['Claude','Schreibt Notizen und Zustand selbst. Menschen prüfen und räumen auf.']};
+const ROOTS={
+ p:['Projekt','Gilt für dieses Repository. Das meiste wird eingecheckt und im Review geprüft.','webshop/'],
+ h:['Benutzer','Gilt für dich in allen Projekten auf diesem Rechner. Der Ordner lässt sich mit CLAUDE_CONFIG_DIR verlegen.','~/'],
+ m:['Organisation','Gilt für alle auf dem Rechner und lässt sich lokal nicht überstimmen.',''],
+ g:['Plugin','Ein verteilbares Paket. Komponenten liegen im Plugin-Stamm, nur das Manifest in .claude-plugin/.','team-tools/']};
+const OS={linux:['Linux / WSL','/etc/claude-code/'],mac:['macOS','/Library/Application Support/ClaudeCode/'],win:['Windows','C:\\Program Files\\ClaudeCode\\']};
+const NO='Nein, persönlich',YES='Ja, einchecken';
+// Ordnerzeile: [root, tiefe, name] | Datei: Objekt
+const F=[
+{id:'p-claude',r:'p',d:0,n:'CLAUDE.md',s:'Projektwissen, das Claude in jeder Sitzung braucht: Befehle, Architektur, Konventionen.',load:'Beim Start, vollständig. Ebenso aus allen Elternordnern.',git:YES,k:'Alternativ `.claude/CLAUDE.md`',
+ who:[['lead','Struktur, Architekturüberblick, Freigabe von Änderungen'],['team','Build- und Testbefehle, Konventionen, wiederkehrende Fehler'],['fach','Kurze Pflichtregeln, etwa zu Sicherheit oder Barrierefreiheit']],
+ do:['Mit `/init` erzeugen, dann von Hand kürzen.','Unter 200 Zeilen bleiben. Lange Dateien werden schlechter befolgt.','Prüfbar formulieren: „Beträge in Cent als Integer“ statt „sauberer Code“.','Weglassen, was Linter oder der Code selbst schon zeigen.','Macht Claude einen Fehler zweimal, eine Regel ergänzen.'],doc:'memory'},
+{id:'p-local',r:'p',d:0,n:'CLAUDE.local.md',s:'Deine privaten Ergänzungen zu genau diesem Projekt.',load:'Beim Start, direkt nach der `CLAUDE.md` im selben Ordner.',git:NO+'. Selbst in `.gitignore` eintragen',
+ who:[['ich','Lokale URLs, Ports, Testkonten, aktueller Arbeitsschwerpunkt']],
+ do:['Keine Passwörter oder Tokens: Der Inhalt landet im Kontext.','Bei mehreren Worktrees besser eine Datei in `~/.claude/` importieren, da die lokale Datei nur in einem Worktree liegt.'],doc:'memory'},
+{id:'p-agents',r:'p',d:0,n:'AGENTS.md',s:'Werkzeugübergreifende Anweisungen, die auch andere Coding-Agents lesen.',load:'Nur, wenn hier und in Elternordnern keine `CLAUDE.md` oder `CLAUDE.local.md` liegt. Umstellbar in `/config`.',git:YES,
+ who:[['lead','Entscheidung, welche Datei führend ist'],['team','Gemeinsame Befehle und Regeln für alle Agents']],
+ do:['Nutzt das Team mehrere Agents: Gemeinsames in `AGENTS.md`, dazu eine `CLAUDE.md` mit `@AGENTS.md`.','Inhalte nicht in beiden Dateien doppelt pflegen.'],doc:'memory'},
+{id:'p-mcp',r:'p',d:0,n:'.mcp.json',s:'MCP-Server, die das ganze Team nutzt: Tickets, Datenbank, Wiki.',load:'Beim Start. Interaktiv muss jede Person neue Server einmal genehmigen.',git:YES+', ohne Secrets',
+ who:[['lead','Auswahl der Server'],['fach','DevOps liefert Endpunkte und Authentifizierung'],['ich','Eigene Tokens als Umgebungsvariablen']],
+ do:['Secrets nur als `${VAR}`, Standardwerte mit `${VAR:-wert}`.','`type: "http"` für entfernte Server. SSE ist veraltet.','Bei `url` immer `type` angeben, sonst wird der Eintrag übersprungen.','Wenige Server: Jeder bringt Tools und fremde Inhalte in die Sitzung.'],doc:'mcp'},
+{id:'p-wt',r:'p',d:0,n:'.worktreeinclude',s:'Listet ignorierte Dateien, die Claude in neue Git-Worktrees kopiert.',load:'Beim Anlegen eines Worktrees, etwa mit `--worktree`.',git:YES,
+ who:[['team','Lokale Dateien, ohne die das Projekt nicht startet']],
+ do:['Syntax wie `.gitignore`.','Kopiert wird nur, was passt und zugleich von Git ignoriert ist.','Wirkt nicht, wenn ein `WorktreeCreate`-Hook aktiv ist.'],doc:'worktrees'},
+{id:'p-import',r:'p',d:0,n:'docs/*.md  (per @import)',s:'Beliebige Dateien, die eine CLAUDE.md mit `@pfad` einbindet.',load:'Zusammen mit der importierenden Datei, bis zu vier Ebenen tief.',git:YES,
+ who:[['fach','Architektur-, API- und Betriebsdokumentation'],['lead','Auswahl, was importiert und was nur erwähnt wird']],
+ do:['Importe ordnen, sparen aber keinen Kontext.','Selten Gebrauchtes nur als Pfad in Backticks nennen, dann liest Claude es bei Bedarf.','Relative Pfade gelten ab der importierenden Datei.','Importe von außerhalb des Projekts müssen einmal genehmigt werden, außer aus `~/.claude`.'],doc:'memory'},
+['p',0,'packages/api/'],
+{id:'p-sub',r:'p',d:1,n:'CLAUDE.md',s:'Regeln für einen Teilbereich, vor allem in Monorepos.',load:'Bei Bedarf, sobald Claude in diesem Ordner arbeitet.',git:YES,path:'webshop/packages/api/CLAUDE.md',
+ who:[['team','Das Team, dem das Paket gehört: lokale Befehle und Muster']],
+ do:['Nur Abweichungen vom Stamm notieren, nichts wiederholen.','Fremde Bereiche mit `claudeMdExcludes` in den Einstellungen ausblenden.'],doc:'memory'},
+['p',0,'.claude/'],
+{id:'p-settings',r:'p',d:1,n:'settings.json',s:'Technische Regeln des Projekts: Berechtigungen, Hooks, Umgebungsvariablen, Plugins.',load:'Beim Start. Wird erzwungen und ist keine Bitte an Claude.',git:YES,
+ who:[['lead','Berechtigungen und Plugin-Auswahl'],['fach','Security liefert Sperren, DevOps liefert Hooks'],['team','Vorschläge für häufig genutzte, harmlose Befehle']],
+ do:['Reihenfolge der Regeln: deny, dann ask, dann allow. Der erste Treffer zählt.','Harmlose Befehle erlauben, Push und Deploy auf ask, Secrets auf deny.','Listen aus allen Ebenen werden zusammengeführt, Einzelwerte überschrieben.','Striktes JSON, ohne Kommentare und Schlusskommas.','Nie Secrets in `env`.'],doc:'settings'},
+{id:'p-slocal',r:'p',d:1,n:'settings.local.json',s:'Deine persönlichen Abweichungen von den Projekteinstellungen.',load:'Beim Start, stärker als `settings.json`.',git:NO+'. Claude Code nimmt die Datei beim ersten Schreiben in die globalen Git-Ausnahmen auf',
+ who:[['ich','Eigene Freigaben und Testeinstellungen'],['claude','Trägt Freigaben ein, wenn du „nicht mehr fragen“ wählst']],
+ do:['Ab und zu aufräumen, da sich Einzelfreigaben ansammeln.','Was allen nützt, per Pull Request nach `settings.json` verschieben.','Eine deny-Regel des Projekts lässt sich hier nicht aufheben.'],doc:'settings'},
+{id:'p-rules',r:'p',d:1,n:'rules/*.md',s:'Thematisch getrennte Regeln, auf Wunsch nur für bestimmte Pfade.',load:'Ohne `paths` beim Start, mit `paths` erst bei passenden Dateien.',git:YES,
+ who:[['fach','Je Thema eine Datei: Tests, API, Security, Frontend'],['lead','Aufteilung und Pfadmuster']],
+ do:['Nutzen, sobald die `CLAUDE.md` zu lang wird.','Eine Datei je Thema mit sprechendem Namen, Unterordner sind erlaubt.','`paths` setzen, wo es geht, das spart Kontext.'],doc:'memory'},
+{id:'p-skills',r:'p',d:1,n:'skills/<name>/SKILL.md',s:'Wiederverwendbarer Ablauf oder Fachwissen, auch als Befehl `/<name>`.',load:'Beim Start nur Name und Beschreibung, der Inhalt erst beim Aufruf.',git:YES,
+ who:[['fach','Ablauf, Checklisten, Vorlagen und Skripte'],['team','Verbesserungen aus der Nutzung'],['lead','Freigabe, besonders bei `allowed-tools`']],
+ do:['Die Beschreibung entscheidet über den Einsatz: Was tut der Skill, und wann?','Unter 500 Zeilen, Details in Nebendateien im selben Ordner.','`disable-model-invocation: true` bei Folgen nach außen, etwa Deploy oder Release.','Gut geeignet für alles, was du mehrfach in den Chat kopierst.'],doc:'skills'},
+{id:'p-agentsdir',r:'p',d:1,n:'agents/<name>.md',s:'Subagent mit eigener Rolle, eigenem Kontext und eigenen Werkzeugen.',load:'Beschreibung beim Start, der Inhalt wird beim Einsatz zum Systemprompt.',git:YES,
+ who:[['fach','Rolle, Prüfkriterien, Ausgabeformat'],['lead','Werkzeug- und Modellauswahl']],
+ do:['Je Agent eine klar umrissene Aufgabe.','`tools` knapp halten: Ein Reviewer braucht kein Edit.','Lohnt sich für Arbeiten mit viel Zwischenausgabe, da nur das Ergebnis zurückkommt.','`name` und `description` sind Pflicht.'],doc:'sub-agents'},
+{id:'p-hooks',r:'p',d:1,n:'hooks/*.sh',s:'Skripte, die bei Ereignissen garantiert laufen: formatieren, prüfen, sperren.',load:'Nur, wenn in `settings.json` eingetragen. Der Ordner selbst ist reine Konvention.',git:YES+', ausführbar',
+ who:[['fach','DevOps und Security schreiben und testen die Skripte'],['lead','Review: Hooks laufen mit deinen Rechten']],
+ do:['Exit 0 heißt weiter. Exit 2 blockiert, und stderr geht an Claude.','Häufige Ereignisse: `PreToolUse`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`, `Stop`.','Schnell halten und Pfade über `$CLAUDE_PROJECT_DIR` bilden.','`PostToolUse` kann nichts mehr verhindern, zum Sperren `PreToolUse` nehmen.'],doc:'hooks'},
+{id:'p-styles',r:'p',d:1,n:'output-styles/*.md',s:'Ändert Rolle, Ton und Format der Antworten über den Systemprompt.',load:'Beim Start, wenn unter `outputStyle` oder in `/config` gewählt.',git:YES,
+ who:[['lead','Gemeinsamer Stil, etwa für Einarbeitung'],['ich','Eigene Stile unter `~/.claude/output-styles/`']],
+ do:['`keep-coding-instructions: true` setzen, wenn weiter programmiert wird. Der Standard ist false.','Für einzelne Regeln reicht die `CLAUDE.md`.'],doc:'output-styles'},
+{id:'p-flow',r:'p',d:1,n:'workflows/*.js',s:'JavaScript, das viele Subagents in fester Reihenfolge steuert.',load:'Beim Aufruf mit `/<name>`.',git:YES,
+ who:[['fach','Ablauf für Audits, Migrationen, Massenprüfungen'],['claude','Kann den ersten Entwurf schreiben']],
+ do:['Beginnt mit `export const meta` und festen Werten.','Persönliche Workflows liegen unter `~/.claude/workflows/`.','Für wiederholbare Großaufgaben. Für einfache Abläufe genügt ein Skill.','Zuerst mit wenigen Dateien testen, da viele Agents viele Token kosten.'],doc:'workflows'},
+{id:'p-loop',r:'p',d:1,n:'loop.md',s:'Standardauftrag für `/loop` ohne eigenen Text.',load:'Nur beim Aufruf von `/loop` ohne Prompt. Projekt vor `~/.claude/loop.md`.',git:YES,
+ who:[['team','Wiederkehrende Pflegeaufgaben'],['ich','Eigene Fassung im Benutzerordner']],
+ do:['Klar sagen, wann nichts zu tun ist.','Ab 25.000 Byte wird abgeschnitten.'],doc:'scheduled-tasks'},
+{id:'p-cmd',r:'p',d:1,n:'commands/*.md',s:'Ältere Form eigener Slash-Befehle. Funktioniert weiter, ist aber in Skills aufgegangen.',load:'Beim Aufruf mit `/<dateiname>`.',git:YES,
+ who:[['team','Bestehende Prompt-Vorlagen']],
+ do:['Neues als Skill anlegen.','Beim Umzug wird aus `commands/fix.md` der Pfad `skills/fix/SKILL.md`.'],doc:'skills'},
+{id:'p-amem',r:'p',d:1,n:'agent-memory/<agent>/MEMORY.md',s:'Gedächtnis eines Subagents über Sitzungen hinweg.',load:'Beim Start des Subagents, wenn dort `memory: project` steht.',git:'Ja, teilbar. Für privat `memory: local` nutzen, Ordner `agent-memory-local/`',
+ who:[['claude','Der Subagent schreibt Erkenntnisse selbst'],['team','Prüft Änderungen im Review']],
+ do:['Mit `memory: user` liegt es unter `~/.claude/agent-memory/`.','Falsche oder veraltete Einträge löschen.'],doc:'sub-agents'},
+
+{id:'h-json',r:'h',d:0,n:'.claude.json',s:'Zustand von Claude Code: Anmeldung, Vertrauen, private MCP-Server.',load:'Beim Start.',git:NO+', enthält Kontodaten',
+ who:[['claude','Claude Code verwaltet die Datei'],['ich','MCP-Server über `claude mcp add`']],
+ do:['Nicht von Hand bearbeiten, sondern Befehle nutzen.','Scope `local` (Standard) gilt nur im aktuellen Projekt, `user` überall. Beide stehen hier.','Nicht in Dotfiles-Repos aufnehmen.'],doc:'mcp'},
+['h',0,'.claude/'],
+{id:'h-claude',r:'h',d:1,n:'CLAUDE.md',s:'Deine Arbeitsweise für alle Projekte.',load:'Beim Start, vor der Projektdatei.',git:NO+'. Gern im eigenen Dotfiles-Repo',
+ who:[['ich','Sprache, Erklärtiefe, bevorzugte Werkzeuge']],
+ do:['Sehr kurz halten, da sie überall mitläuft.','Projektwissen gehört ins Projekt, sonst fehlt es dem Team.'],doc:'memory'},
+{id:'h-settings',r:'h',d:1,n:'settings.json',s:'Deine Standardeinstellungen für alle Projekte.',load:'Beim Start, als schwächste Ebene.',git:NO,
+ who:[['ich','Modell, Statuszeile, allgemeine Freigaben, eigene Hooks']],
+ do:['Nur lesende Befehle global freigeben.','Einfache Werte über `/config` setzen.','Das Schema in `$schema` liefert Autovervollständigung im Editor.'],doc:'settings'},
+{id:'h-rules',r:'h',d:1,n:'rules/*.md',s:'Persönliche Regeln, nach Themen getrennt.',load:'Beim Start, vor den Projektregeln.',git:NO,
+ who:[['ich','Eigene Arbeitsweise, etwa zu Tests und Commits']],
+ do:['Lohnt sich erst, wenn deine `CLAUDE.md` zu lang wird.','`paths` funktioniert auch hier.'],doc:'memory'},
+{id:'h-skills',r:'h',d:1,n:'skills/<name>/SKILL.md',s:'Deine persönlichen Abläufe in jedem Projekt.',load:'Beschreibung beim Start, Inhalt beim Aufruf.',git:NO,
+ who:[['ich','Eigene Routinen: Standup, Notizen, Commit-Texte']],
+ do:['Bei gleichem Namen gewinnt dein Skill gegen den des Projekts.','Bewährtes ins Projekt oder in ein Plugin übernehmen.'],doc:'skills'},
+{id:'h-agents',r:'h',d:1,n:'agents/<name>.md',s:'Deine persönlichen Subagents.',load:'Beschreibung beim Start, Inhalt beim Einsatz.',git:NO,
+ who:[['ich','Eigene Rollen, etwa Erklärer oder Rechercheur']],
+ do:['Anders als bei Skills gewinnt hier bei gleichem Namen das Projekt.'],doc:'sub-agents'},
+{id:'h-memory',r:'h',d:1,n:'projects/<projekt>/memory/MEMORY.md',s:'Auto-Memory: Notizen, die Claude aus der Zusammenarbeit ableitet.',load:'Beim Start die ersten 200 Zeilen oder 25 KB. Themendateien bei Bedarf.',git:NO+', liegt nur auf diesem Rechner',
+ who:[['claude','Korrekturen, Vorlieben, Projekterkenntnisse'],['ich','Prüfen, korrigieren, löschen über `/memory`']],
+ do:['Was das Team wissen muss, in die `CLAUDE.md` übertragen.','Ausschalten mit `"autoMemoryEnabled": false`.','Worktrees desselben Repos teilen sich das Gedächtnis.'],doc:'memory'},
+{id:'h-status',r:'h',d:1,n:'statusline.sh',s:'Skript für die Statuszeile: Modell, Kontext, Branch.',load:'Laufend, wenn unter `statusLine` eingetragen. Der Dateiname ist frei wählbar.',git:NO,
+ who:[['ich','Gewünschte Anzeige']],
+ do:['Mit `/statusline` erzeugen lassen.','Bekommt Sitzungsdaten als JSON über stdin.','Mit `chmod +x` ausführbar machen.'],doc:'statusline'},
+{id:'h-keys',r:'h',d:1,n:'keybindings.json',s:'Eigene Tastenkürzel.',load:'Beim Start, Änderungen wirken sofort.',git:NO,
+ who:[['ich','Eigene Belegung']],
+ do:['Mit `/keybindings` anlegen.','`null` löst eine Belegung.','Ctrl+C und Ctrl+D sind reserviert.'],doc:'keybindings'},
+{id:'h-themes',r:'h',d:1,n:'themes/*.json',s:'Eigene Farbschemata fürs Terminal.',load:'Wenn in `/theme` gewählt, Änderungen wirken sofort.',git:NO,
+ who:[['ich','Farben nach Geschmack oder Sehbedarf']],
+ do:['`base` wählen und nur Abweichungen in `overrides` setzen.','Es gibt Basisschemata für Farbfehlsichtigkeit, etwa `dark-daltonized`.'],doc:'terminal-config'},
+
+{id:'m-claude',r:'m',d:0,n:'CLAUDE.md',s:'Anweisungen für alle in der Organisation.',load:'Beim Start, vor allen anderen. Nicht ausschließbar.',git:'Nein, Verteilung per MDM',
+ who:[['org','Compliance, Datenschutz, Ansprechstellen'],['fach','Security formuliert die Regeln']],
+ do:['Nur, was wirklich für jedes Projekt gilt.','Anweisungen sind keine Sperre. Hartes gehört in `managed-settings.json`.'],doc:'memory'},
+{id:'m-settings',r:'m',d:0,n:'managed-settings.json',s:'Verbindliche Einstellungen, die niemand lokal überstimmt.',load:'Beim Start, als stärkste Ebene.',git:'Nein, Verteilung per MDM oder Admin-Konsole',
+ who:[['org','Sperren, erlaubte Modelle, MCP- und Plugin-Quellen'],['fach','Security definiert deny-Regeln']],
+ do:['Wenige harte Grenzen statt vieler Detailregeln.','Erst mit einer Pilotgruppe testen.','Nicht alle Quellen werden kombiniert: Standardmäßig gilt nur die höchste, Server vor MDM vor Datei.'],doc:'managed-settings'},
+{id:'m-dropin',r:'m',d:0,n:'managed-settings.d/*.json',s:'Teilstücke, damit mehrere Teams getrennt Richtlinien liefern.',load:'Nach `managed-settings.json`, in alphabetischer Reihenfolge.',git:'Nein, Verteilung per MDM',
+ who:[['org','Je Team eine Datei, etwa Telemetrie oder Sicherheit']],
+ do:['Mit Nummern ordnen: `10-telemetry.json`, `20-security.json`.','Einzelwerte: Die spätere Datei gewinnt. Listen werden vereinigt.'],doc:'managed-settings'},
+{id:'m-mcp',r:'m',d:0,n:'managed-mcp.json',s:'Feste Liste der MCP-Server. Alle anderen Quellen sind damit abgeschaltet.',load:'Beim Start, exklusiv.',git:'Nein, Verteilung per MDM',
+ who:[['org','Freigegebene Server'],['fach','Security prüft Server vor der Freigabe']],
+ do:['Eine leere Liste schaltet MCP ganz ab.','Soll das Team selbst wählen dürfen, stattdessen `allowedMcpServers` und `deniedMcpServers` nutzen.','Nach URL oder Befehl filtern: `serverName` ist kein Sicherheitsmerkmal.'],doc:'managed-mcp'},
+{id:'m-dir',r:'m',d:0,n:'.claude/',s:'Skills, Subagents und Output Styles für die ganze Organisation.',load:'Wie die gleichnamigen Projektdateien, aber mit Vorrang.',git:'Nein, Verteilung per MDM',
+ who:[['org','Verteilung und Pflege'],['fach','Inhalte, etwa ein Compliance-Review']],
+ do:['Für Verbindliches. Für freiwillige Angebote eignet sich ein Plugin-Marketplace besser.'],doc:'skills'},
+
+['g',0,'.claude-plugin/'],
+{id:'g-plugin',r:'g',d:1,n:'plugin.json',s:'Manifest des Plugins: Name, Version, Beschreibung.',load:'Wenn das Plugin aktiviert ist.',git:'Ja, im Plugin-Repo',
+ who:[['lead','Name, Version, Abhängigkeiten'],['team','Pflege als Plugin-Team']],
+ do:['Nur `name` ist Pflicht, in kebab-case.','Der Name wird zum Präfix: `/team-tools:release`.','Lokal testen mit `claude --plugin-dir ./team-tools`.'],doc:'plugins-reference'},
+{id:'g-market',r:'g',d:1,n:'marketplace.json',s:'Katalog, aus dem Plugins installiert werden. Liegt im Stamm des Marketplace-Repos.',load:'Beim Hinzufügen oder Aktualisieren des Marketplace.',git:'Ja, im Marketplace-Repo',path:'<marketplace-repo>/.claude-plugin/marketplace.json',
+ who:[['org','Freigabe interner Quellen'],['lead','Eintrag der Plugins']],
+ do:['Pflicht sind `name`, `owner` und `plugins`.','Projekte binden den Katalog über `extraKnownMarketplaces` ein.','Fremde Plugins vorher prüfen, da sie Code ausführen können.'],doc:'plugin-marketplaces'},
+{id:'g-comp',r:'g',d:0,n:'skills/  agents/  weitere',path:'team-tools/{skills,agents,output-styles,workflows,themes,bin}/',s:'Dieselben Formate wie im Projekt, nur verteilbar.',load:'Wie im Projekt, Skills mit Plugin-Präfix.',git:'Ja, im Plugin-Repo',
+ who:[['fach','Inhalte der Skills und Subagents'],['team','Skripte und Tests']],
+ do:['Erst im Projekt erproben, ab dem zweiten Repo als Plugin verteilen.','Eine `CLAUDE.md` im Plugin-Stamm wird nicht geladen. Dafür einen Skill nutzen.'],doc:'plugins-reference'},
+{id:'g-hooks',r:'g',d:0,n:'hooks/hooks.json',s:'Hooks, die das Plugin mitbringt.',load:'Wenn das Plugin aktiviert ist, zusätzlich zu eigenen Hooks.',git:'Ja, im Plugin-Repo',
+ who:[['fach','DevOps und Security: Ereignisse und Skripte']],
+ do:['Pfade immer über `${CLAUDE_PLUGIN_ROOT}`.','Dauerhafte Daten nach `${CLAUDE_PLUGIN_DATA}`, sie überstehen Updates.'],doc:'hooks'},
+{id:'g-mcp',r:'g',d:0,n:'.mcp.json',s:'MCP-Server, die das Plugin mitbringt.',load:'Wenn das Plugin aktiviert ist.',git:'Ja, im Plugin-Repo',
+ who:[['fach','Betreiber des angebundenen Systems']],
+ do:['Gleiches Format wie im Projekt.','Mitgelieferte Dateien über `${CLAUDE_PLUGIN_ROOT}` ansprechen.'],doc:'plugins-reference'},
+{id:'g-lsp',r:'g',d:0,n:'.lsp.json',s:'Sprachserver für Diagnosen und Sprungziele im Code.',load:'Wenn das Plugin aktiviert ist.',git:'Ja, im Plugin-Repo',
+ who:[['fach','Sprach- und Toolchain-Verantwortliche']],
+ do:['Der Sprachserver selbst muss installiert sein.','Für gängige Sprachen zuerst nach einem fertigen Plugin suchen.'],doc:'plugins-reference'},
+];
+const files=F.filter(f=>f.id),by=Object.fromEntries(files.map(f=>[f.id,f]));
+// vollständige Pfade aus der Baumtiefe ableiten
+let dir='';F.forEach(f=>{if(Array.isArray(f)){dir=f[2];return}f.dir=f.d?dir:''});
+const base=r=>r==='m'?OS[os][1]:ROOTS[r][2];
+const path=f=>{if(f.path)return f.path;let p=base(f.r)+f.dir+f.n.replace('  (per @import)','');return f.r==='m'&&os==='win'?p.replace(/\//g,'\\'):p};
+let os='linux',role='',cur='p-claude';
+const narrow=matchMedia('(max-width:859px)');
+
+const hit=f=>{const q=$('q').value.trim().toLowerCase();
+ return(!role||f.who.some(w=>w[0]===role))&&(!q||q.split(/\s+/).every(t=>[path(f),f.s,f.load,f.do.join(' '),f.who.map(w=>ROLES[w[0]][0]+' '+w[1]).join(' '),EX[f.id]].join(' ').toLowerCase().includes(t)))};
+
+function tree(){
+ $('ex').append($('det'));
+ let any=false;
+ $('tree').innerHTML=Object.entries(ROOTS).map(([r,[t,desc]])=>{
+  const rows=F.filter(f=>(f.r||f[0])===r),vis=rows.filter((f,i)=>{
+   if(f.id)return hit(f);
+   for(let j=i+1;j<rows.length&&rows[j].id&&rows[j].d>f[1];j++)if(hit(rows[j]))return true;return false});
+  if(!vis.length)return'';any=true;
+  return`<div class="root"><h2>${t}</h2><p>${desc}</p>${r==='m'?`<div class="os" role="group" aria-label="Betriebssystem">${Object.entries(OS).map(([k,o])=>`<button type="button" data-os="${k}" aria-pressed="${k===os}">${o[0]}</button>`).join('')}</div>`:''}<div class="base">${esc(base(r))}</div>`+
+  vis.map(f=>f.id?`<button type="button" class="row" data-id="${f.id}" aria-current="${f.id===cur}">${'<i></i>'.repeat(f.d+1)}<b>${esc(f.n)}</b><small>${ROLES[f.who[0][0]][0]}</small></button>`:`<div class="row">${'<i></i>'.repeat(f[1]+1)}<b>${esc(f[2])}</b></div>`).join('')+'</div>'}).join('');
+ $('none').hidden=any;place()}
+function place(){const b=$('tree').querySelector('[aria-current=true]');
+ if(narrow.matches){if(b)b.after($('det'));$('det').hidden=!b}else{$('ex').append($('det'));$('det').hidden=false}}
+function detail(){const f=by[cur];
+ $('det').innerHTML=`<h3>${esc(f.n)}</h3><div class="path">${esc(path(f))}</div><p class="lead">${md(f.s)}</p>
+ <dl><dt>Wird geladen</dt><dd>${md(f.load)}</dd><dt>In Git?</dt><dd>${md(f.git)}</dd>${f.k?`<dt>Ort</dt><dd>${md(f.k)}</dd>`:''}</dl>
+ <h4>Wer steuert was bei</h4><ul class="who">${f.who.map(w=>`<li><strong>${ROLES[w[0]][0]}</strong><span>${md(w[1])}</span></li>`).join('')}</ul>
+ <div class="exh"><h4>Beispiel</h4><button type="button" id="copy">Kopieren</button></div><pre tabindex="0"><code>${esc(EX[f.id])}</code></pre>
+ <h4>Gängige Praxis</h4><ul>${f.do.map(x=>`<li>${md(x)}</li>`).join('')}</ul>
+ <a href="${DOC+f.doc}">Offizielle Doku</a>`;$('det').scrollTop=0}
+function pick(id,go){if(!by[id])return;cur=id;
+ if(!hit(by[id])){$('q').value='';role='';chips()}
+ tree();detail();
+ const b=$('tree').querySelector(`[data-id="${id}"]`);
+ if(go){try{history.replaceState(null,'','#'+id)}catch(e){}b.focus({preventScroll:true});
+  if(narrow.matches||go==='jump')b.scrollIntoView({block:narrow.matches?'start':'center'})}}
+function chips(){$('roles').innerHTML='<span>Zuständig:</span>'+[['','Alle'],...Object.entries(ROLES).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button type="button" data-role="${k}" aria-pressed="${k===role}">${t}</button>`).join('')}
+function filter(){const v=files.filter(hit);if(v.length&&!v.includes(by[cur])){cur=v[0].id;detail()}tree()}
+
+const short=f=>(f.r==='h'?'~/':f.r==='m'?'Org: ':f.r==='g'?'Plugin: ':f.id==='p-sub'?'packages/api/':'')+(f.id==='p-sub'?'':f.dir)+f.n;
+$('need').innerHTML=[
+['Claude soll unsere Befehle und Konventionen kennen','p-claude'],['Eine Regel gilt nur für bestimmte Ordner oder Dateitypen','p-rules'],
+['Ein Ablauf soll auf Zuruf immer gleich laufen','p-skills'],['Etwas muss nach jeder Änderung garantiert passieren','p-hooks'],
+['Claude soll Secrets nicht lesen und nicht ungefragt pushen','p-settings'],['Eine Prüfung soll getrennt vom Hauptgespräch laufen','p-agentsdir'],
+['Claude soll auf Tickets oder die Datenbank zugreifen','p-mcp'],['Ich will Antworten auf Deutsch, in jedem Projekt','h-claude'],
+['Mein lokaler Port geht niemanden etwas an','p-local'],['Mehrere Repos sollen dieselben Skills nutzen','g-plugin'],
+['Eine Sperre muss für die ganze Firma gelten','m-settings'],['Wir nutzen neben Claude noch andere Agents','p-agents']
+].map(([t,i])=>`<button type="button" data-id="${i}">${t}<span>${esc(short(by[i]))}</span></button>`).join('');
+
+$('ord').innerHTML=[
+['Einstellungen',['Organisation','Kommandozeile','settings.local.json','Projekt','Benutzer'],'Einzelwerte überschreiben sich, Listen wie permissions.allow werden vereinigt.'],
+['Berechtigungen',['deny','ask','allow'],'Der erste Treffer zählt, egal wie spezifisch die Regel ist.'],
+['Skills',['Organisation','Benutzer','Projekt'],'Plugin-Skills haben ein Präfix und kollidieren daher nicht.'],
+['Subagents',['Organisation','--agents','Projekt','Benutzer','Plugin'],'Hier schlägt das Projekt den Benutzer, umgekehrt zu Skills.'],
+['MCP-Server',['Lokal','Projekt','Benutzer','Plugin','Connectors'],'Gleichnamige Server werden ganz ersetzt, nicht feldweise gemischt. managed-mcp.json schaltet alle anderen Quellen ab.'],
+['CLAUDE.md',['Organisation','Benutzer','Projekt','CLAUDE.local.md'],'Ausnahme: Hier gewinnt niemand. Alle Dateien werden in dieser Reihenfolge aneinandergehängt, Widersprüche also vermeiden.',1]
+].map(([t,l,n,a])=>`<div class="ord"><strong>${t}</strong><ol${a?' class="add"':''}>${l.map(x=>`<li>${x}</li>`).join('')}</ol><p>${n}</p></div>`).join('');
+
+$('who').innerHTML=Object.entries(ROLES).map(([k,[t,d]])=>`<div class="role"><div><h3>${t}</h3><p>${d}</p></div><div class="files">${files.filter(f=>f.who[0][0]===k).map(f=>`<button type="button" data-id="${f.id}">${esc(short(f))}</button>`).join('')}</div></div>`).join('');
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.id)pick(b.dataset.id,b.closest('#tree')?'here':'jump');
+ else if('role'in b.dataset){role=b.dataset.role;chips();filter();$('roles').querySelector(`[data-role="${role}"]`).focus()}
+ else if(b.dataset.os){os=b.dataset.os;tree();detail();$('tree').querySelector(`[data-os="${os}"]`).focus({preventScroll:true})}
+ else if(b.id==='copy')(navigator.clipboard?navigator.clipboard.writeText(EX[cur]):Promise.reject()).then(()=>b.textContent='Kopiert',()=>{getSelection().selectAllChildren($('det').querySelector('pre'));b.textContent='Markiert, bitte Strg+C'})});
+$('tree').addEventListener('keydown',e=>{const s={ArrowDown:1,ArrowUp:-1}[e.key];if(!s||!e.target.dataset.id)return;
+ const a=[...$('tree').querySelectorAll('[data-id]')],n=a[a.indexOf(e.target)+s];if(n){e.preventDefault();n.focus()}});
+$('q').addEventListener('input',filter);
+narrow.addEventListener('change',place);
+addEventListener('hashchange',()=>pick(location.hash.slice(1),'jump'));
+const start=s=>{if(s&&s.cur){role=s.role||'';os=s.os||os;$('q').value=s.q||'';if(by[s.cur])cur=s.cur}
+ else if(by[location.hash.slice(1)])cur=location.hash.slice(1);
+ chips();tree();detail()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur,role,os,q:$('q').value}));
+start(hot?.data);hot?.ready?.(d=>{if(d)start(d)});
+}
+</script>
+</body>
+</html>
