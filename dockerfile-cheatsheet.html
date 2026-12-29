@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dockerfile Cheat Sheet</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7fb;--surface:#fff;--code:#f0f2f8;--border:#d9deea;--accent:#574fd6;--text:#1a1d27;--dim:#566176;--good:#15803d;--bad:#c02626;--com:#64708a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--surface:#1a1d27;--code:#12141d;--border:#2d3148;--accent:#9d97ff;--text:#e2e8f0;--dim:#94a3b8;--good:#4ade80;--bad:#f87171;--com:#8592a8}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 'Segoe UI',system-ui,sans-serif}
+main,header>div{max-width:980px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 0 8px}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:1.25rem;margin:0;flex:1 1 auto}
+h1 a{color:var(--dim);font-weight:400;font-size:.9rem;margin-right:10px}
+input{flex:0 1 280px;min-width:0;padding:8px 12px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px}
+nav{display:flex;gap:4px 16px;overflow-x:auto;margin-top:8px;white-space:nowrap;font-size:.875rem}
+a{color:var(--accent)}
+nav a{text-decoration:none;padding:4px 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{padding-top:32px}
+h2{font-size:1.35rem;margin:0 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:20px}
+code{font:.875em/1.5 ui-monospace,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:0 0 14px}
+pre{margin:0;padding:14px 16px;background:var(--code);border:1px solid var(--border);border-radius:8px;overflow-x:auto}
+pre code{padding:0;background:none;font-size:.8125rem;overflow-wrap:normal}
+.k{color:var(--accent);font-weight:600}.c{color:var(--com)}
+.copy{position:absolute;top:8px;right:8px;font:.75rem system-ui,sans-serif;padding:4px 10px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;cursor:pointer}
+.scroll{overflow-x:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-size:.8125rem;font-weight:600}
+td:first-child{min-width:115px}
+.item{padding:16px 0;border-bottom:1px solid var(--border)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pair>*{min-width:0}
+.pair b{display:block;font-size:.8125rem;margin-bottom:4px}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:inherit;padding:6px 14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+[hidden]{display:none!important}
+footer{color:var(--dim);font-size:.8125rem;padding:32px 0 48px}
+@media(max-width:680px){.pair{grid-template-columns:1fr}h1{flex-basis:100%}input{flex:1 1 100%}html{scroll-padding-top:150px}table{min-width:560px}}
+@media print{
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--code:#f5f5f5;--border:#bbb;--accent:#3b34a8;--text:#000;--dim:#444;--good:#15803d;--bad:#b91c1c;--com:#555}
+@page{size:A4;margin:9mm}body{font-size:7.5pt;line-height:1.35}header{position:static;padding:0;border:0}main,header>div{padding:0}main{columns:2;column-gap:7mm}section{padding-top:8px}h1{font-size:14pt}h2{font-size:11pt;margin-bottom:4px}h3{font-size:8.5pt;margin-bottom:2px}p{margin-bottom:4px}pre{padding:4px 6px}pre code{font-size:6.3pt;line-height:1.3}.code,.scroll{margin-bottom:5px}th,td{padding:2px 6px 2px 0}td:first-child{min-width:0}.item{padding:5px 0}.pair{gap:6px}footer{padding:8px 0}nav,input,.copy,.tabs,h1 a{display:none!important}
+[role=tabpanel][hidden]{display:block!important}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}pre code{overflow-wrap:anywhere}th,.pair b,footer{font-size:7.5pt}table{min-width:0}tr,.item,.code{break-inside:avoid}h2,h3{break-after:avoid}main{max-width:none}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="top"><h1><a href="index.html">← Apps</a>Dockerfile Cheat Sheet</h1>
+<input id="q" type="search" placeholder="Suchen, z. B. ENTRYPOINT" aria-label="Cheat Sheet durchsuchen"></div>
+<nav aria-label="Abschnitte"><a href="#zweck">Zweck</a><a href="#aufbau">Aufbau</a><a href="#anweisungen">Anweisungen</a><a href="#unterschiede">Unterschiede</a><a href="#praktiken">Praktiken</a><a href="#beispiele">Beispiele</a><a href="#befehle">Befehle</a><a href="#fehler">Fehler</a></nav>
+</div></header>
+<main>
+<p id="none" role="status" hidden style="padding-top:32px">Keine Treffer.</p>
+
+<section id="zweck"><h2>Zweck</h2>
+<div data-s><p>Ein Dockerfile ist das Rezept für ein Image: eine Textdatei, die Docker von oben nach unten abarbeitet. Aus dem Image startest du beliebig viele Container. <code>RUN</code>, <code>COPY</code> und <code>ADD</code> erzeugen dabei je eine Dateisystemschicht (Layer), die Docker zwischenspeichert.</p></div>
+<div class="scroll"><table><thead><tr><th>Einsatz</th><th>Was das Dockerfile leistet</th></tr></thead><tbody>
+<tr data-s><td>Anwendung ausliefern</td><td>Code, Laufzeit und Systembibliotheken stecken in einem Artefakt, das überall gleich startet.</td></tr>
+<tr data-s><td>Reproduzierbar bauen</td><td>Compiler und Werkzeuge kommen aus dem Image. Auf Rechner und CI-Server muss nur Docker installiert sein.</td></tr>
+<tr data-s><td>Entwicklungsumgebung</td><td>Alle im Team nutzen dieselben Versionen, etwa über Dev Containers.</td></tr>
+<tr data-s><td>Werkzeug verpacken</td><td>Ein CLI-Tool läuft per <code>docker run</code>, ohne es lokal zu installieren.</td></tr>
+<tr data-s><td>Image anpassen</td><td>Ein fertiges Image wie nginx bekommt eigene Dateien oder Einstellungen.</td></tr>
+</tbody></table></div>
+<div data-s><p>Nicht nötig ist ein eigenes Dockerfile, wenn ein fertiges Image mit Umgebungsvariablen und Volumes ausreicht, zum Beispiel für PostgreSQL.</p></div>
+</section>
+
+<section id="aufbau"><h2>Aufbau</h2>
+<div data-s><p>Die Reihenfolge folgt einer Regel: <strong>Was sich selten ändert, steht oben.</strong> Ändert sich eine Zeile oder eine kopierte Datei, baut Docker ab dort alles neu.</p>
+<pre data-l="d"># syntax=docker/dockerfile:1          # aktuelle Syntax, immer erste Zeile
+FROM python:3.14-slim                 # 1. Basis-Image
+WORKDIR /app                          # 2. Arbeitsverzeichnis, wird angelegt
+ENV PYTHONUNBUFFERED=1                # 3. Umgebung
+RUN useradd --system --uid 10001 app  # 4. eigener Benutzer
+COPY requirements.txt .               # 5. nur die Abhängigkeitsliste
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .                              # 6. der Code, ändert sich oft
+USER 10001                            # 7. ab hier ohne root
+EXPOSE 8000                           # 8. Port, nur Dokumentation
+CMD ["python", "main.py"]             # 9. Startbefehl</pre>
+<p>Die Kommentare am Zeilenende dienen hier nur der Erklärung. In einem echten Dockerfile gehören Kommentare in eine eigene Zeile.</p></div>
+</section>
+
+<section id="anweisungen"><h2>Anweisungen</h2>
+<div class="scroll"><table><thead><tr><th>Anweisung</th><th>Wirkung</th><th>Beispiel</th></tr></thead><tbody>
+<tr data-s><td><code>FROM</code></td><td>Basis-Image. Jedes <code>FROM</code> beginnt eine neue Stage.</td><td><code>FROM golang:1.27 AS build</code></td></tr>
+<tr data-s><td><code>WORKDIR</code></td><td>Arbeitsverzeichnis für alle folgenden Anweisungen und den Container.</td><td><code>WORKDIR /app</code></td></tr>
+<tr data-s><td><code>COPY</code></td><td>Kopiert Dateien aus Build-Kontext, Stage oder anderem Image.</td><td><code>COPY --from=build /out/app /app</code></td></tr>
+<tr data-s><td><code>ADD</code></td><td>Wie <code>COPY</code>, entpackt aber lokale tar-Archive und lädt URLs und Git-Repos.</td><td><code>ADD rootfs.tar.gz /</code></td></tr>
+<tr data-s><td><code>RUN</code></td><td>Führt beim Build einen Befehl aus und speichert das Ergebnis.</td><td><code>RUN make</code></td></tr>
+<tr data-s><td><code>ENV</code></td><td>Variable für Build und Container.</td><td><code>ENV TZ=Europe/Berlin</code></td></tr>
+<tr data-s><td><code>ARG</code></td><td>Variable nur für den Build, per <code>--build-arg</code> setzbar.</td><td><code>ARG VERSION=dev</code></td></tr>
+<tr data-s><td><code>USER</code></td><td>Benutzer für folgende <code>RUN</code>-Zeilen und den Container.</td><td><code>USER 10001</code></td></tr>
+<tr data-s><td><code>EXPOSE</code></td><td>Dokumentiert den Port. Erst <code>docker run -p</code> macht ihn erreichbar.</td><td><code>EXPOSE 8080</code></td></tr>
+<tr data-s><td><code>ENTRYPOINT</code></td><td>Festes Programm des Containers.</td><td><code>ENTRYPOINT ["/app"]</code></td></tr>
+<tr data-s><td><code>CMD</code></td><td>Standardbefehl oder Standardargumente, beim Start überschreibbar.</td><td><code>CMD ["--port", "8080"]</code></td></tr>
+<tr data-s><td><code>HEALTHCHECK</code></td><td>Prüft regelmäßig, ob der Dienst antwortet. Kubernetes ignoriert das und nutzt eigene Probes.</td><td><code>HEALTHCHECK CMD ["/app", "health"]</code></td></tr>
+<tr data-s><td><code>VOLUME</code></td><td>Legt einen Pfad als Volume fest. Meist besser erst bei <code>docker run -v</code>.</td><td><code>VOLUME /data</code></td></tr>
+<tr data-s><td><code>LABEL</code></td><td>Metadaten. Ersetzt das veraltete <code>MAINTAINER</code>.</td><td><code>LABEL org.opencontainers.image.version="1.2"</code></td></tr>
+<tr data-s><td><code>STOPSIGNAL</code></td><td>Signal für <code>docker stop</code>, Standard ist <code>SIGTERM</code>.</td><td><code>STOPSIGNAL SIGQUIT</code></td></tr>
+<tr data-s><td><code>SHELL</code></td><td>Shell für Befehle ohne JSON-Schreibweise.</td><td><code>SHELL ["/bin/bash", "-c"]</code></td></tr>
+<tr data-s><td><code>ONBUILD</code></td><td>Wird erst ausgeführt, wenn ein anderes Image darauf aufbaut. Selten sinnvoll.</td><td><code>ONBUILD COPY . /app</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="unterschiede"><h2>Leicht zu verwechseln</h2>
+<div class="item" data-s><h3>CMD und ENTRYPOINT</h3>
+<p><code>ENTRYPOINT</code> legt das Programm fest, <code>CMD</code> die Argumente, die man beim Start austauschen kann. Für Anwendungen reicht oft <code>CMD</code> allein.</p>
+<div class="scroll"><table><thead><tr><th>Im Dockerfile</th><th><code>docker run img</code></th><th><code>docker run img foo</code></th></tr></thead><tbody>
+<tr><td><code>CMD ["app"]</code></td><td><code>app</code></td><td><code>foo</code></td></tr>
+<tr><td><code>ENTRYPOINT ["app"]</code></td><td><code>app</code></td><td><code>app foo</code></td></tr>
+<tr><td><code>ENTRYPOINT ["app"]</code><br><code>CMD ["-h"]</code></td><td><code>app -h</code></td><td><code>app foo</code></td></tr></tbody></table></div></div>
+<div class="item" data-s><h3>Exec-Form und Shell-Form</h3>
+<p><code>CMD ["app", "-v"]</code> startet das Programm direkt als PID 1, es erhält also <code>SIGTERM</code>. <code>CMD app -v</code> startet über <code>/bin/sh -c</code>. Dort kann das Signal in der Shell hängen bleiben, und Docker beendet den Container nach 10 Sekunden hart. Nimm für <code>CMD</code> und <code>ENTRYPOINT</code> die Exec-Form. Variablen wie <code>$PORT</code> ersetzt sie allerdings nicht.</p></div>
+<div class="item" data-s><h3>COPY und ADD</h3>
+<p>Standard ist <code>COPY</code>. <code>ADD</code> lohnt sich nur zum Entpacken lokaler Archive oder für Downloads mit Prüfsumme: <code>ADD --checksum=sha256:… URL ziel</code>.</p></div>
+<div class="item" data-s><h3>ARG und ENV</h3>
+<p><code>ARG</code> gilt nur beim Build und nur in der eigenen Stage. <code>ENV</code> bleibt im fertigen Image. Ein <code>ARG</code> vor dem ersten <code>FROM</code> gilt nur für <code>FROM</code>-Zeilen; in der Stage musst du es mit <code>ARG NAME</code> erneut angeben. Für Passwörter eignet sich keins von beiden, denn die Werte lassen sich aus Image oder Build-Verlauf auslesen.</p></div>
+<div class="item" data-s><h3>RUN und CMD</h3>
+<p><code>RUN</code> läuft einmal beim Bauen, <code>CMD</code> bei jedem Start. Es gilt nur das letzte <code>CMD</code>.</p></div>
+</section>
+
+<section id="praktiken"><h2>Gängige Praktiken</h2>
+<div class="item" data-s><h3>Abhängigkeiten vor dem Code kopieren</h3><p>Sonst installiert jede Codeänderung alle Pakete neu.</p>
+<div class="pair"><div><b class="bad">Schlecht</b><pre data-l="d">COPY . .
+RUN pip install -r requirements.txt</pre></div><div><b class="good">Besser</b><pre data-l="d">COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .</pre></div></div></div>
+<div class="item" data-s><h3>Multi-Stage-Build nutzen</h3><p>Compiler und Quellcode bleiben in der Build-Stage. Das fertige Image wird kleiner und enthält weniger angreifbare Software.</p>
+<div class="pair"><div><b class="bad">Schlecht</b><pre data-l="d">FROM golang:1.27
+COPY . .
+RUN go build -o /app .
+CMD ["/app"]</pre></div><div><b class="good">Besser</b><pre data-l="d">FROM golang:1.27 AS build
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=0 go build -o /app .
+
+FROM gcr.io/distroless/static-debian13:nonroot
+COPY --from=build /app /app
+CMD ["/app"]</pre></div></div></div>
+<div class="item" data-s><h3>Versionen festlegen</h3><p><code>latest</code> kann morgen etwas anderes sein. Ein Tag wie <code>3.14-slim</code> erhält weiter Patches. Völlig unveränderlich ist nur ein Digest; den solltest du automatisch aktualisieren lassen, etwa mit Renovate oder Dependabot.</p>
+<div class="pair"><div><b class="bad">Schlecht</b><pre data-l="d">FROM python:latest</pre></div><div><b class="good">Besser</b><pre data-l="d">FROM python:3.14-slim
+# oder exakt:
+# FROM python:3.14-slim@sha256:…</pre></div></div></div>
+<div class="item" data-s><h3>Nicht als root laufen</h3><p>Ohne <code>USER</code> läuft der Prozess in den meisten Images als root. Eine numerische UID hilft Kubernetes, <code>runAsNonRoot</code> zu prüfen.</p>
+<div class="pair"><div><b class="bad">Schlecht</b><pre data-l="d">COPY . .
+CMD ["python", "main.py"]</pre></div><div><b class="good">Besser</b><pre data-l="d">RUN useradd --system --uid 10001 app
+COPY . .
+USER 10001
+CMD ["python", "main.py"]</pre></div></div></div>
+<div class="item" data-s><h3>Pakete in einem RUN installieren und aufräumen</h3><p>Dateien, die ein späterer Layer löscht, belegen weiter Platz. Ein einzelnes <code>apt-get update</code> bleibt außerdem im Cache und liefert veraltete Paketlisten.</p>
+<div class="pair"><div><b class="bad">Schlecht</b><pre data-l="d">RUN apt-get update
+RUN apt-get install -y curl
+RUN rm -rf /var/lib/apt/lists/*</pre></div><div><b class="good">Besser</b><pre data-l="d">RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/*</pre></div></div></div>
+<div class="item" data-s><h3>Secrets per Mount übergeben</h3><p>Der Wert steht nur während dieses einen <code>RUN</code> bereit und landet weder im Image noch im Verlauf.</p>
+<div class="pair"><div><b class="bad">Schlecht</b><pre data-l="d">ARG API_TOKEN
+RUN ./download.sh "$API_TOKEN"</pre></div><div><b class="good">Besser</b><pre data-l="d">RUN --mount=type=secret,id=api_token,env=API_TOKEN \
+    ./download.sh</pre></div></div>
+<pre data-l="s">docker build --secret id=api_token,env=API_TOKEN .</pre></div>
+<div class="item" data-s><h3>Cache-Mounts für Paketmanager</h3><p>Bereits geladene Pakete bleiben zwischen Builds erhalten, auch wenn sich die Abhängigkeitsliste ändert. Der Cache liegt nicht im Image. Auf CI-Servern, die jedes Mal frisch starten, wirkt er nur, wenn der Builder erhalten bleibt.</p>
+<div class="scroll"><table><thead><tr><th>Werkzeug</th><th>Pfad für <code>--mount=type=cache,target=…</code></th></tr></thead><tbody>
+<tr><td>Maven</td><td><code>/root/.m2</code></td></tr><tr><td>pip</td><td><code>/root/.cache/pip</code></td></tr><tr><td>uv</td><td><code>/root/.cache/uv</code></td></tr><tr><td>Go</td><td><code>/go/pkg/mod</code> und <code>/root/.cache/go-build</code></td></tr><tr><td>Cargo</td><td><code>/usr/local/cargo/registry</code> und <code>target/</code> im Projekt</td></tr></tbody></table></div></div>
+<div class="item" data-s><h3>Das passende Basis-Image wählen</h3>
+<div class="scroll"><table><thead><tr><th>Variante</th><th>Geeignet für</th><th>Zu beachten</th></tr></thead><tbody>
+<tr><td><code>slim</code></td><td>guter Standard, besonders für Python</td><td>Debian ohne Zusatzpakete</td></tr>
+<tr><td><code>alpine</code></td><td>nginx, kleine Werkzeuge</td><td>nutzt musl statt glibc, das kann bei Python und Java Probleme machen</td></tr>
+<tr><td>distroless</td><td>Go, Rust, fertige Binaries</td><td>keine Shell, also kein <code>docker exec … sh</code></td></tr>
+<tr><td><code>scratch</code></td><td>statische Binaries</td><td>völlig leer, auch ohne TLS-Zertifikate</td></tr></tbody></table></div></div>
+<div class="item" data-s><h3>Für mehrere Plattformen bauen</h3><p>Nötig, wenn du auf einem ARM-Mac baust und der Server amd64 nutzt. Das Basis-Image muss die Plattform ebenfalls anbieten.</p>
+<pre data-l="s">docker buildx build --platform linux/amd64,linux/arm64 -t registry.example.com/app:1.0 --push .
+# angebotene Plattformen eines Images anzeigen
+docker buildx imagetools inspect python:3.14-slim</pre></div>
+<div class="item" data-s><h3>Images prüfen</h3><p><code>docker build --check .</code> findet typische Fehler im Dockerfile. Scanner wie Trivy oder Docker Scout melden bekannte Sicherheitslücken im fertigen Image.</p></div>
+</section>
+
+<section id="beispiele"><h2>Beispiele nach Sprache</h2>
+<div class="tabs" role="tablist" aria-label="Sprache" hidden></div>
+<div role="tabpanel" id="p-java" data-t="Java" data-s><h3>Java: Spring Boot mit Maven</h3><p>Setzt <code>&lt;finalName&gt;app&lt;/finalName&gt;</code> in der <code>pom.xml</code> voraus. Bei reinen Codeänderungen ändert sich nur die kleine letzte Schicht.</p><pre data-l="d"># syntax=docker/dockerfile:1
+
+# --- Stage 1: bauen (Maven + JDK) ---
+FROM maven:3.10-eclipse-temurin-25 AS build
+WORKDIR /src
+COPY pom.xml .
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -DskipTests package
+# JAR in Schichten zerlegen: Bibliotheken getrennt vom eigenen Code
+RUN java -Djarmode=tools -jar target/app.jar \
+    extract --layers --destination /layers
+
+# --- Stage 2: ausführen (nur JRE) ---
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+RUN useradd --system --uid 10001 app
+COPY --from=build /layers/dependencies/ ./
+COPY --from=build /layers/spring-boot-loader/ ./
+COPY --from=build /layers/snapshot-dependencies/ ./
+COPY --from=build /layers/application/ ./
+USER 10001
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]</pre></div>
+<div role="tabpanel" id="p-python" data-t="Python" data-s><h3>Python: FastAPI mit pip</h3><p>Der Healthcheck erwartet einen Endpunkt <code>/health</code>. Mit uv ersetzt du <code>pip install</code> durch <code>uv sync --locked</code> und nutzt dessen Lockfile.</p><pre data-l="d"># syntax=docker/dockerfile:1
+FROM python:3.14-slim
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+RUN useradd --system --uid 10001 app
+
+# Erst Abhängigkeiten, dann Code: so bleibt der Cache gültig
+COPY requirements.txt .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
+COPY . .
+
+USER 10001
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
+  CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</pre></div>
+<div role="tabpanel" id="p-static" data-t="Statisch" data-s><h3>Statische Seite mit nginx</h3><p>Die fertigen Dateien liegen im Ordner <code>public/</code>.</p><pre data-l="d"># syntax=docker/dockerfile:1
+# nginx-Variante, die ohne root läuft und auf Port 8080 lauscht
+FROM nginxinc/nginx-unprivileged:1.30-alpine
+COPY public/ /usr/share/nginx/html/
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD ["wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+# CMD kommt aus dem Basis-Image und startet nginx</pre></div>
+<div role="tabpanel" id="p-go" data-t="Go" data-s><h3>Go: HTTP-Dienst</h3><p>Go übersetzt selbst für fremde Plattformen. Der Multi-Plattform-Build braucht deshalb keine Emulation.</p><pre data-l="d"># syntax=docker/dockerfile:1
+# Compiler läuft nativ, das Ergebnis entsteht für die Zielplattform
+FROM --platform=$BUILDPLATFORM golang:1.27 AS build
+ARG TARGETOS TARGETARCH
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
+COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app .
+
+# Statisches Binary: keine Shell, kein Paketmanager nötig
+FROM gcr.io/distroless/static-debian13:nonroot
+COPY --from=build /out/app /app
+EXPOSE 8080
+ENTRYPOINT ["/app"]</pre></div>
+<div role="tabpanel" id="p-rust" data-t="Rust" data-s><h3>Rust: HTTP-Dienst mit Cargo</h3><p>Das Paket heißt hier <code>app</code>. Die Debian-Version beider Stages muss zusammenpassen (Debian 13 heißt „trixie“), sonst fehlt eventuell die richtige glibc.</p><pre data-l="d"># syntax=docker/dockerfile:1
+FROM rust:1.100-slim-trixie AS build
+WORKDIR /src
+COPY . .
+# target/ liegt im Cache-Mount und nicht im Image,
+# deshalb das Binary im selben RUN herauskopieren
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release --locked &amp;&amp; \
+    cp target/release/app /app
+
+# cc-Variante enthält glibc, die Rust-Binaries standardmäßig brauchen
+FROM gcr.io/distroless/cc-debian13:nonroot
+COPY --from=build /app /app
+EXPOSE 8080
+ENTRYPOINT ["/app"]</pre></div>
+</section>
+
+<section id="befehle"><h2>.dockerignore und Befehle</h2>
+<div class="item" data-s><h3>.dockerignore</h3><p>Liegt neben dem Dockerfile und hält Dateien aus dem Build-Kontext fern. Das beschleunigt den Build und verhindert, dass <code>COPY . .</code> Zugangsdaten einpackt.</p>
+<pre data-l="i">.git
+.env
+*.pem
+**/__pycache__
+.venv
+target
+node_modules
+Dockerfile
+.dockerignore</pre></div>
+<div class="item" data-s><h3>Bauen</h3><pre data-l="s"># Image bauen, Punkt = aktuelles Verzeichnis als Kontext
+docker build -t app:1.0 .
+# anderes Dockerfile, nur bis zur Stage "build"
+docker build -f docker/Dockerfile --target build -t app:build .
+# Build-Variable setzen
+docker build --build-arg VERSION=1.2 -t app:1.2 .
+# ohne Cache, Basis-Image neu laden, volle Ausgabe
+docker build --no-cache --pull --progress=plain -t app:1.0 .</pre></div>
+<div class="item" data-s><h3>Starten</h3><pre data-l="s"># Host-Port 8080 auf Container-Port 8000, danach löschen
+docker run --rm -p 8080:8000 app:1.0
+# im Hintergrund, mit Umgebungsvariablen und Volume
+docker run -d --name app --env-file .env -v app-data:/data app:1.0
+# abgesichert: schreibgeschützt und ohne Sonderrechte
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL app:1.0</pre></div>
+<div class="item" data-s><h3>Untersuchen und aufräumen</h3><pre data-l="s"># Ausgabe verfolgen
+docker logs -f app
+# Shell im laufenden Container
+docker exec -it app sh
+# Shell statt des ENTRYPOINT
+docker run --rm -it --entrypoint sh app:1.0
+# Größe der einzelnen Schichten
+docker history app:1.0
+# Speicherverbrauch anzeigen
+docker system df
+# Build-Cache löschen
+docker builder prune</pre></div>
+</section>
+
+<section id="fehler"><h2>Typische Fehler</h2>
+<div class="scroll"><table><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody>
+<tr data-s><td>Container beendet sich sofort</td><td>Der Hauptprozess ist fertig oder läuft im Hintergrund.</td><td>Dienst im Vordergrund starten, <code>docker logs</code> lesen.</td></tr>
+<tr data-s><td>Port nicht erreichbar</td><td>App lauscht auf <code>127.0.0.1</code>, oder <code>-p</code> fehlt.</td><td>Auf <code>0.0.0.0</code> lauschen und <code>-p host:container</code> setzen.</td></tr>
+<tr data-s><td><code>COPY failed</code>, <code>not found</code></td><td>Datei liegt außerhalb des Kontexts oder steht in <code>.dockerignore</code>.</td><td>Kontextpfad am Ende von <code>docker build</code> prüfen. <code>../</code> funktioniert nicht.</td></tr>
+<tr data-s><td><code>exec format error</code></td><td>Image und Rechner haben verschiedene Architekturen, oder dem Skript fehlt die Shebang-Zeile.</td><td><code>--platform</code> passend wählen, <code>#!/bin/sh</code> ergänzen.</td></tr>
+<tr data-s><td><code>no such file or directory</code> beim Start, obwohl die Datei da ist</td><td>Dynamischer Linker fehlt (glibc oder musl, falsche Architektur), oder das Skript hat Windows-Zeilenenden.</td><td>Statisch bauen oder passendes Basis-Image wählen, Skripte mit LF speichern.</td></tr>
+<tr data-s><td><code>permission denied</code></td><td>Dateien gehören root, der Prozess nicht. Oder das Skript ist nicht ausführbar.</td><td><code>COPY --chown=10001</code> für beschreibbare Pfade, <code>COPY --chmod=755</code> für Skripte.</td></tr>
+<tr data-s><td>Stopp dauert 10 Sekunden</td><td>Der Prozess erhält <code>SIGTERM</code> nicht.</td><td>Exec-Form nutzen, in Startskripten <code>exec "$@"</code>.</td></tr>
+<tr data-s><td>Jeder Build dauert lange</td><td><code>COPY . .</code> steht zu weit oben.</td><td>Abhängigkeiten zuerst kopieren, <code>.dockerignore</code> pflegen.</td></tr>
+<tr data-s><td><code>cd</code> oder <code>export</code> wirkt nicht</td><td>Jedes <code>RUN</code> startet eine neue Shell.</td><td><code>WORKDIR</code> und <code>ENV</code> verwenden.</td></tr>
+</tbody></table></div>
+</section>
+<footer>Stand der Image-Versionen: Dezember 2026. Referenz: <a href="https://docs.docker.com/reference/dockerfile/">docs.docker.com/reference/dockerfile</a></footer>
+</main>
+<script>
+(() => {
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const KW = /^(\s*)(FROM|RUN|COPY|ADD|WORKDIR|ENV|ARG|USER|EXPOSE|ENTRYPOINT|CMD|HEALTHCHECK)\b/;
+
+  // Hervorhebung und Copy-Buttons
+  $$('pre').forEach(pre => {
+    const text = pre.textContent.trim(), docker = pre.dataset.l === 'd';
+    pre.tabIndex = 0;
+    pre.innerHTML = '<code>' + text.split('\n').map(line => {
+      if (line.trim().startsWith('#')) return `<span class="c">${esc(line)}</span>`;
+      const i = line.search(/\s{2,}# /);
+      const code = i > 0 ? line.slice(0, i) : line, com = i > 0 ? line.slice(i) : '';
+      let h = esc(code);
+      if (docker) h = h.replace(KW, '$1<span class="k">$2</span>');
+      return h + (com && `<span class="c">${esc(com)}</span>`);
+    }).join('\n') + '</code>';
+    const box = document.createElement('div');
+    box.className = 'code';
+    pre.replaceWith(box);
+    box.append(pre);
+    // Erklärende Kommentare am Zeilenende wären im Dockerfile ungültig
+    const clean = docker ? text.replace(/[ \t]{2,}# .*$/gm, '') : text;
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Kopieren';
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(clean); b.textContent = 'Kopiert'; }
+      catch { getSelection().selectAllChildren(pre); b.textContent = 'Markiert, Strg+C'; }
+      setTimeout(() => b.textContent = 'Kopieren', 1500);
+    };
+    box.append(b);
+  });
+
+  // Sprach-Tabs
+  const panels = $$('[role=tabpanel]'), bar = document.querySelector('.tabs'), q = document.getElementById('q');
+  let active = 0;
+  const tabs = panels.map((p, i) => {
+    const t = document.createElement('button');
+    t.type = 'button'; t.id = 't' + i; t.textContent = p.dataset.t;
+    t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', p.id);
+    p.setAttribute('aria-labelledby', t.id);
+    t.onclick = () => select(i);
+    t.onkeydown = e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { select((i + d + panels.length) % panels.length); tabs[active].focus(); }
+    };
+    bar.append(t);
+    return t;
+  });
+  function select(i) {
+    active = i;
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
+    panels.forEach((p, j) => p.hidden = j !== i);
+  }
+
+  // Suche: alle Wörter müssen im selben Eintrag vorkommen
+  const items = $$('[data-s]').map(el => [el, el.textContent.toLowerCase()]);
+  function search() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean), on = words.length > 0;
+    items.forEach(([el, t]) => el.hidden = !words.every(w => t.includes(w)));
+    $$('.scroll').forEach(s => { const r = $$('tr[data-s]', s); if (r.length) s.hidden = r.every(x => x.hidden); });
+    let any = false;
+    $$('section').forEach(s => { s.hidden = !$$('[data-s]', s).some(x => !x.hidden); any ||= !s.hidden; });
+    document.getElementById('none').hidden = any;
+    bar.hidden = on;
+    if (!on) select(active);
+  }
+  q.oninput = search;
+  // Ein Sprung per Navigation hebt die Suche auf
+  $$('nav a').forEach(a => a.onclick = () => { q.value = ''; search(); });
+  search();
+})();
+</script>
+</body>
+</html>
