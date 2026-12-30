@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNS Cheat Sheet</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7fb;--surface:#fff;--code:#f0f2f8;--border:#d9deea;--accent:#574fd6;--text:#1a1d27;--dim:#566176;--com:#64708a;--warn:#9a5700}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--surface:#1a1d27;--code:#12141d;--border:#2d3148;--accent:#9d97ff;--text:#e2e8f0;--dim:#94a3b8;--com:#8592a8;--warn:#f0b35a}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 'Segoe UI',system-ui,sans-serif}
+main,header>div{max-width:980px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 0 8px}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:1.25rem;margin:0;flex:1 1 auto}
+h1 a{color:var(--dim);font-weight:400;font-size:.9rem;margin-right:10px}
+input{flex:0 1 280px;min-width:0;padding:8px 12px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px}
+nav{display:flex;gap:4px 16px;overflow-x:auto;margin-top:8px;white-space:nowrap;font-size:.875rem}
+a{color:var(--accent)}
+nav a{text-decoration:none;padding:4px 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{padding-top:32px}
+h2{font-size:1.35rem;margin:0 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+ul{margin:0 0 12px;padding-left:20px}
+code{font:.875em/1.5 ui-monospace,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:0 0 14px}
+pre{margin:0;padding:14px 16px;background:var(--code);border:1px solid var(--border);border-radius:8px;overflow-x:auto}
+pre code{padding:0;background:none;font-size:.8125rem;overflow-wrap:normal}
+.k{color:var(--accent);font-weight:600}.c{color:var(--com)}
+.copy{position:absolute;top:8px;right:8px;font:.75rem system-ui,sans-serif;padding:4px 10px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;cursor:pointer}
+.scroll{overflow-x:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-size:.8125rem;font-weight:600}
+td:first-child{min-width:115px}
+.item{padding:16px 0;border-bottom:1px solid var(--border)}
+.aws b:first-child,.note b:first-child{display:block;font-size:.8125rem}
+.aws b:first-child{color:var(--accent)}.note b:first-child{color:var(--warn)}
+.dom{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.dom output{flex-basis:100%;color:var(--dim);font-size:.8125rem}
+ol{margin:0 0 12px;padding-left:24px;max-width:76ch}li{margin-bottom:6px}
+#records td:first-child code{overflow-wrap:normal}
+[hidden]{display:none!important}
+footer{color:var(--dim);font-size:.8125rem;padding:32px 0 48px}
+@media(max-width:680px){h1{flex-basis:100%}#q{flex:1 1 100%}html{scroll-padding-top:150px}table{min-width:560px}}
+@media print{
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--code:#f5f5f5;--border:#bbb;--accent:#3b34a8;--text:#000;--dim:#444;--com:#555;--warn:#7a4500}
+@page{size:A4;margin:9mm}body{font-size:7.5pt;line-height:1.35}header{position:static;padding:0;border:0}main,header>div{padding:0}main{columns:2;column-gap:7mm}section{padding-top:8px}h1{font-size:14pt}h2{font-size:11pt;margin-bottom:4px}h3{font-size:8.5pt;margin-bottom:2px}p{margin-bottom:4px}pre{padding:4px 6px}pre code{font-size:6.3pt;line-height:1.3}.code,.scroll{margin-bottom:5px}th,td{padding:2px 6px 2px 0}td:first-child{min-width:0}.item{padding:5px 0}footer{padding:8px 0}nav,input,.copy,.dom,h1 a{display:none!important}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}pre code{overflow-wrap:anywhere}th,footer{font-size:7.5pt}table{min-width:0}tr,.item,.code{break-inside:avoid}h2,h3{break-after:avoid}main{max-width:none}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="top"><h1><a href="index.html">← Apps</a>DNS Cheat Sheet</h1>
+<input id="q" type="search" placeholder="Suchen, z. B. DMARC" aria-label="Cheat Sheet durchsuchen"></div>
+<nav aria-label="Abschnitte"><a href="#grundlagen">Grundlagen</a><a href="#records">Records</a><a href="#konventionen">Konventionen</a><a href="#zonen">Zonen</a><a href="#security">Security</a><a href="#email">E-Mail</a><a href="#intern">Intern</a><a href="#umzug">Umzug</a><a href="#pruefen">Prüfen</a><a href="#fehler">Fehler</a></nav>
+</div></header>
+<main>
+<p id="none" role="status" hidden style="padding-top:32px">Keine Treffer.</p>
+
+<section id="grundlagen"><h2>Grundlagen</h2>
+<div data-s><p>DNS übersetzt Namen in Adressen und andere Daten. Der Rechner fragt einen <strong>Resolver</strong>. Der hangelt sich von den Root-Servern über die Server der Endung (<code>.com</code>) bis zum <strong>autoritativen Nameserver</strong> der Domain und merkt sich die Antwort für die Dauer der <strong>TTL</strong>.</p>
+</div>
+<div class="scroll"><table><thead><tr><th>Begriff</th><th>Bedeutung</th><th>In AWS</th></tr></thead><tbody>
+<tr data-s><td>Zone</td><td>Alle Einträge einer Domain, für die dieselben Nameserver zuständig sind.</td><td>Hosted Zone in Route 53, öffentlich oder privat.</td></tr>
+<tr data-s><td>Record</td><td>Name, Typ, TTL und Wert. Alle Werte mit gleichem Namen und Typ bilden ein Record-Set.</td><td>Jede Änderung ersetzt das ganze Record-Set.</td></tr>
+<tr data-s><td>Registrar</td><td>Verkauft und verwaltet die Domain. Trägt ein, welche Nameserver gelten.</td><td>Route 53 Domains. Ein eigener Dienst, unabhängig von der Hosted Zone.</td></tr>
+<tr data-s><td>DNS-Hoster</td><td>Betreibt die autoritativen Nameserver.</td><td>Route 53 vergibt jeder öffentlichen Zone vier Nameserver.</td></tr>
+<tr data-s><td>Resolver</td><td>Löst Namen für Clients auf und speichert Antworten zwischen.</td><td>In jeder VPC eingebaut, erreichbar unter der Basisadresse der VPC plus 2.</td></tr>
+<tr data-s><td>Apex</td><td>Die Domain selbst ohne Vorsilbe, also <code>example.com</code>.</td><td>Hier braucht es Alias-Records statt CNAME.</td></tr>
+<tr data-s><td>TTL</td><td>So lange dürfen Resolver eine Antwort behalten, in Sekunden.</td><td>Bei Alias-Records auf AWS-Ziele nicht einstellbar.</td></tr>
+<tr data-s><td>Delegation</td><td>NS-Records in der übergeordneten Zone verweisen auf die zuständigen Nameserver.</td><td>Beim externen Registrar von Hand einzutragen.</td></tr>
+<tr data-s><td>Negative Caching</td><td>Auch „gibt es nicht“ wird gespeichert. Die Dauer steht im SOA-Record.</td><td>Standard sind 15 Minuten.</td></tr>
+</tbody></table></div>
+<div class="item" data-s><h3>Das Beispiel auf dieser Seite</h3>
+<p>Alle Schnipsel gehören zu einem Fall: Die Domain liegt bei einem externen Registrar, DNS bei Route 53. Die Hauptregion ist <code>eu-central-1</code>.</p>
+<div class="dom"><label for="dom">Eigene Domain einsetzen</label><input id="dom" type="text" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="domout"><output id="domout" for="dom">Passt alle Beispiele an. Die Eingabe bleibt in deinem Browser.</output></div>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Dienst</th><th>Records</th></tr></thead><tbody>
+<tr data-s><td><code>example.com</code>, <code>www.example.com</code></td><td>Website über CloudFront</td><td>A und AAAA als Alias</td></tr>
+<tr data-s><td><code>api.example.com</code></td><td>API hinter einem Application Load Balancer</td><td>A als Alias</td></tr>
+<tr data-s><td><code>example.com</code></td><td>Postfächer bei Microsoft 365</td><td>MX, TXT (SPF), CNAME (DKIM)</td></tr>
+<tr data-s><td><code>mail.example.com</code></td><td>Versand aus Anwendungen über Amazon SES</td><td>CNAME (DKIM), MX und TXT für Rückläufer</td></tr>
+<tr data-s><td><code>dev.example.com</code></td><td>Testumgebung in eigenem AWS-Konto</td><td>NS</td></tr>
+</tbody></table></div>
+<pre data-l="tf"># Erfordert AWS-Provider ab Version 6 (Argument "region" pro Ressource)
+provider "aws" {
+  region = "eu-central-1"
+}
+
+locals {
+  domain = "example.com"
+}
+
+data "aws_caller_identity" "current" {}</pre>
+</div>
+<div class="item" data-s><h3>Was zwingend in us-east-1 liegt</h3>
+<p>Route 53 ist ein globaler Dienst, seine Zusatzfunktionen hängen aber an <code>us-east-1</code> (N. Virginia). Liegt etwas in der falschen Region, findet AWS es nicht.</p>
+<div class="scroll"><table><thead><tr><th>Ressource</th><th>Region</th></tr></thead><tbody>
+<tr data-s><td>ACM-Zertifikat für CloudFront</td><td><code>us-east-1</code></td></tr>
+<tr data-s><td>KMS-Schlüssel für DNSSEC</td><td><code>us-east-1</code></td></tr>
+<tr data-s><td>Log-Gruppe für öffentliche Query-Logs</td><td><code>us-east-1</code></td></tr>
+<tr data-s><td>CloudWatch-Metriken und Alarme der Hosted Zone</td><td><code>us-east-1</code></td></tr>
+<tr data-s><td>ACM-Zertifikat für einen Load Balancer</td><td>Region des Load Balancers</td></tr>
+<tr data-s><td>SES-Identität und ihre DKIM-Schlüssel</td><td>jede Region, aus der du sendest</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="records"><h2>Record-Typen</h2>
+<div class="scroll"><table><thead><tr><th>Typ</th><th>Zweck</th><th>Beispielwert</th><th>In AWS</th></tr></thead><tbody>
+<tr data-s><td><code>A</code>, <code>AAAA</code></td><td>Name auf IPv4 oder IPv6</td><td><code>203.0.113.10</code>, <code>2001:db8::10</code></td><td>Für AWS-Ziele als Alias anlegen.</td></tr>
+<tr data-s><td><code>CNAME</code></td><td>Name verweist auf anderen Namen</td><td><code>shop.example.net</code></td><td>Am Apex nicht möglich.</td></tr>
+<tr data-s><td><code>MX</code></td><td>Zuständiger Mailserver, kleinste Zahl zuerst</td><td><code>10 mx.example.net</code></td><td>Priorität und Ziel stehen in einem Wert.</td></tr>
+<tr data-s><td><code>TXT</code></td><td>Freier Text, etwa SPF, DMARC, Nachweise</td><td><code>"v=spf1 -all"</code></td><td>Höchstens 255 Zeichen je Teilstring, 4.000 je Wert.</td></tr>
+<tr data-s><td><code>NS</code></td><td>Nameserver einer Zone oder Subdomain</td><td><code>ns-1.awsdns-01.org</code></td><td>Am Apex automatisch angelegt. Nicht ändern.</td></tr>
+<tr data-s><td><code>SOA</code></td><td>Verwaltungsdaten der Zone</td><td>Seriennummer, Zeiten</td><td>Automatisch angelegt.</td></tr>
+<tr data-s><td><code>CAA</code></td><td>Welche Zertifizierungsstellen ausstellen dürfen</td><td><code>0 issue "amazon.com"</code></td><td>Muss Amazon erlauben, wenn du ACM nutzt.</td></tr>
+<tr data-s><td><code>SRV</code></td><td>Dienst mit Port und Gewicht</td><td><code>10 5 5061 sip.example.net</code></td><td>Unterstützt.</td></tr>
+<tr data-s><td><code>PTR</code></td><td>IP auf Name (Reverse DNS)</td><td><code>host.example.com</code></td><td>Für Elastic IPs an der Adresse selbst einstellen, nicht in deiner Zone.</td></tr>
+<tr data-s><td><code>DS</code></td><td>Verankert DNSSEC in der übergeordneten Zone</td><td><code>12345 13 2 A1B2…</code></td><td>Beim Registrar eintragen.</td></tr>
+<tr data-s><td><code>HTTPS</code>, <code>SVCB</code></td><td>Verbindungsdaten wie HTTP/3 vorab</td><td><code>1 . alpn="h3,h2"</code></td><td>Unterstützt.</td></tr>
+<tr data-s><td><code>TLSA</code></td><td>Zertifikat per DNS festlegen (DANE)</td><td><code>3 1 1 A1B2…</code></td><td>Unterstützt, nur mit DNSSEC sinnvoll.</td></tr>
+</tbody></table></div>
+<div class="item" data-s><h3>CNAME und Alias</h3>
+<p>Neben einem <code>CNAME</code> darf unter demselben Namen kein anderer Record stehen. Am Apex liegen aber immer <code>NS</code> und <code>SOA</code>, deshalb ist dort kein <code>CNAME</code> erlaubt.</p>
+<p class="aws"><b>In AWS</b>Route 53 löst das mit <strong>Alias-Records</strong>. Sie sehen nach außen wie normale <code>A</code>- oder <code>AAAA</code>-Records aus, zeigen intern auf eine AWS-Ressource und folgen deren Adressen automatisch. Abfragen auf AWS-Ziele wie CloudFront oder Load Balancer kosten nichts.</p>
+<pre data-l="tf"># Website: Apex und www, jeweils IPv4 und IPv6
+resource "aws_route53_record" "web" {
+  for_each = {
+    for p in setproduct([local.domain, "www.${local.domain}"], ["A", "AAAA"]) :
+    "${p[0]}-${p[1]}" =&gt; { name = p[0], type = p[1] }
+  }
+
+  zone_id = aws_route53_zone.main.zone_id
+  name    = each.value.name
+  type    = each.value.type
+
+  alias {
+    name                   = aws_cloudfront_distribution.web.domain_name
+    zone_id                = aws_cloudfront_distribution.web.hosted_zone_id
+    evaluate_target_health = false # bei CloudFront nicht möglich
+  }
+}
+
+# API: Load Balancer
+resource "aws_route53_record" "api" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "api.${local.domain}"
+  type    = "A"
+
+  alias {
+    name                   = aws_lb.api.dns_name
+    zone_id                = aws_lb.api.zone_id
+    evaluate_target_health = true
+  }
+}</pre>
+<p class="note"><b>Besonders beachten</b><code>zone_id</code> im <code>alias</code>-Block ist die Zone des Ziels, nicht deine eigene. CloudFront nimmt den Namen erst an, wenn er in der Distribution als alternativer Domainname steht und das Zertifikat ihn abdeckt. Den <code>AAAA</code>-Record brauchst du nur, wenn das Ziel IPv6 spricht.</p>
+</div>
+<div class="item" data-s><h3>Mehrere TXT-Werte unter einem Namen</h3>
+<p>Am Apex sammeln sich TXT-Werte: SPF und Nachweise für Microsoft, Google und andere. Sie sind voneinander unabhängig.</p>
+<p class="aws"><b>In AWS</b>Route 53 kennt pro Name und Typ nur <strong>ein</strong> Record-Set. Alle Werte gehören deshalb in eine Terraform-Ressource. Eine zweite scheitert beim Anlegen oder überschreibt mit <code>allow_overwrite</code> die erste.</p>
+<pre data-l="tf">resource "aws_route53_record" "apex_txt" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = local.domain
+  type    = "TXT"
+  ttl     = 3600
+  records = [
+    "v=spf1 include:spf.protection.outlook.com -all",
+    "MS=ms12345678", # Nachweis aus dem Microsoft 365 Admin Center
+  ]
+}</pre>
+<p class="note"><b>Besonders beachten</b>Werte über 255 Zeichen, etwa ein DKIM-Schlüssel mit 2048 Bit, musst du teilen. In Terraform steht an der Trennstelle <code>\"\"</code>, in Console und CLI <code>"Teil 1" "Teil 2"</code>. Empfänger fügen die Teile ohne Leerzeichen zusammen.</p>
+</div>
+</section>
+
+<section id="konventionen"><h2>Konventionen</h2>
+<div class="item" data-s><h3>Namen</h3>
+<ul><li>Kleinbuchstaben, Ziffern und Bindestriche. Groß- und Kleinschreibung macht keinen Unterschied.</li><li>Ein Teil zwischen zwei Punkten hat höchstens 63 Zeichen, der ganze Name höchstens 253.</li><li>Der Unterstrich am Anfang kennzeichnet technische Einträge wie <code>_dmarc</code> oder <code>_domainkey</code>, keine Rechnernamen.</li><li>Benenne nach Aufgabe (<code>api</code>, <code>status</code>), nicht nach Technik oder Server (<code>alb-2</code>).</li><li>Entscheide dich für <code>www</code> oder Apex als Hauptadresse und leite die andere um. DNS selbst kann nicht umleiten, das macht CloudFront oder der Load Balancer.</li></ul>
+</div>
+<div class="item" data-s><h3>Umgebungen als Subdomain</h3>
+<p>Bewährt ist <code>dienst.umgebung.domain</code>, zum Beispiel <code>api.dev.example.com</code>. Produktion bleibt ohne Zusatz. So lässt sich jede Umgebung als Ganzes delegieren.</p>
+<p class="aws"><b>In AWS</b>Lege pro Umgebung eine eigene Hosted Zone im jeweiligen AWS-Konto an. Teams verwalten ihre Namen dann selbst, ohne Zugriff auf die Hauptzone.</p>
+<p class="note"><b>Besonders beachten</b>Ein Wildcard-Zertifikat gilt nur für eine Ebene: <code>*.example.com</code> deckt <code>api.example.com</code> ab, aber nicht <code>api.dev.example.com</code>.</p>
+</div>
+<div class="item" data-s><h3>TTL wählen</h3>
+<div class="scroll"><table><thead><tr><th>Wofür</th><th>Richtwert</th><th>Warum</th></tr></thead><tbody>
+<tr data-s><td>Normale Records</td><td>300 bis 3600</td><td>Guter Mittelweg zwischen Tempo und Abfragekosten.</td></tr>
+<tr data-s><td>Failover, geplante Änderung</td><td>60</td><td>Änderungen wirken schnell. Vorher rechtzeitig senken.</td></tr>
+<tr data-s><td>MX, SPF, DKIM, DMARC</td><td>3600</td><td>Ändern sich selten.</td></tr>
+<tr data-s><td>NS</td><td>172800 (2 Tage)</td><td>Standard in Route 53, vor einem Umzug senken.</td></tr>
+</tbody></table></div>
+<p class="note"><b>Besonders beachten</b>Eine gesenkte TTL wirkt erst, wenn die alte abgelaufen ist. Bei 86400 Sekunden musst du also einen Tag vor der Änderung senken.</p>
+</div>
+<div class="item" data-s><h3>Punkt am Ende</h3>
+<p><code>www.example.com.</code> mit Punkt ist ein vollständiger Name. In Zonendateien wird ein Name ohne Punkt um die Zone ergänzt. Aus <code>mx.example.net</code> wird dann versehentlich <code>mx.example.net.example.com</code>.</p>
+<p class="aws"><b>In AWS</b>Console, API und Terraform behandeln Zielwerte auch ohne Punkt als vollständig. Vorsicht ist beim Import einer Zonendatei geboten.</p>
+</div>
+<div class="item" data-s><h3>DNS als Code</h3>
+<p>Records gehören in die Versionsverwaltung. Jede Änderung ist dann nachvollziehbar und lässt sich prüfen, bevor sie gilt.</p>
+<p class="aws"><b>In AWS</b>Schütze die Zone gegen versehentliches Löschen. Eine neu angelegte Zone bekommt andere Nameserver, und die Domain fällt aus, bis der Registrar sie kennt.</p>
+<pre data-l="tf">resource "aws_route53_zone" "main" {
+  name = local.domain
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+output "nameserver" {
+  value = aws_route53_zone.main.name_servers
+}</pre>
+</div>
+<div class="item" data-s><h3>Wildcards sparsam einsetzen</h3>
+<p><code>*.example.com</code> beantwortet nur Namen, die es sonst nicht gibt. Existiert <code>api.example.com</code> mit irgendeinem Record-Typ, greift der Wildcard dort für keinen Typ mehr.</p>
+<p class="note"><b>Besonders beachten</b>Mit einem Wildcard fallen Tippfehler nicht auf, und vergessene Ziele sind schwerer zu finden. Einzelne Records sind meist die bessere Wahl.</p>
+</div>
+</section>
+
+<section id="zonen"><h2>Zonen, Delegation, Zertifikate</h2>
+<div class="item" data-s><h3>Externer Registrar, DNS in Route 53</h3>
+<p>Der Registrar behält die Domain, Route 53 beantwortet die Anfragen. Verbunden wird beides nur durch die Nameserver-Einträge beim Registrar.</p>
+<p class="aws"><b>In AWS</b>Zone anlegen, die vier Nameserver auslesen und <strong>alle vier</strong> beim Registrar eintragen.</p>
+<pre data-l="sh"># Nameserver der Hosted Zone anzeigen
+aws route53 list-hosted-zones-by-name --dns-name example.com \
+  --query 'HostedZones[0].Id' --output text
+aws route53 get-hosted-zone --id Z0123456789ABC \
+  --query 'DelegationSet.NameServers'
+
+# Was der Registrar tatsächlich eingetragen hat
+dig +trace example.com NS</pre>
+<p class="note"><b>Besonders beachten</b>Mische nicht die Nameserver zweier Anbieter, solange beide Zonen nicht gleich sind. Legst du die Zone neu an oder gibt es sie doppelt, passen die Nameserver beim Registrar nicht mehr.</p>
+</div>
+<div class="item" data-s><h3>Die anderen Fälle</h3>
+<div class="scroll"><table><thead><tr><th>Fall</th><th>Was anders ist</th></tr></thead><tbody>
+<tr data-s><td>Registrar und DNS bei AWS</td><td>Registrierst du über Route 53 Domains, legt AWS die Zone an und trägt die Nameserver ein. Löschst du diese Zone und erstellst sie neu, musst du sie trotzdem selbst nachtragen.</td></tr>
+<tr data-s><td>DNS bleibt extern</td><td>Records für ACM, SES und CloudFront trägst du beim fremden Anbieter ein. Alias-Records fehlen: <code>www</code> geht per <code>CNAME</code>, für den Apex muss der Anbieter <code>ALIAS</code>, <code>ANAME</code> oder CNAME-Flattening bieten. Sonst hilft Global Accelerator mit festen IP-Adressen.</td></tr>
+</tbody></table></div>
+</div>
+<div class="item" data-s><h3>Subdomain an ein anderes AWS-Konto delegieren</h3>
+<p>Die übergeordnete Zone erhält einen <code>NS</code>-Record mit den Nameservern der Unterzone. Ab dann gilt für alles unterhalb nur noch die Unterzone.</p>
+<p class="aws"><b>In AWS</b>Im Konto der Testumgebung entsteht die Zone <code>dev.example.com</code>. Ihre Nameserver trägst du im Hauptkonto ein.</p>
+<pre data-l="tf"># Hauptkonto. Die Werte stammen aus der Zone im anderen Konto.
+variable "dev_nameserver" {
+  type = list(string)
+}
+
+resource "aws_route53_record" "dev_ns" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "dev.${local.domain}"
+  type    = "NS"
+  ttl     = 3600
+  records = var.dev_nameserver
+}</pre>
+<p class="note"><b>Besonders beachten</b>Beim Abbau zuerst den <code>NS</code>-Record im Hauptkonto löschen, seine TTL abwarten und erst dann die Unterzone entfernen. Mit DNSSEC braucht die Unterzone zusätzlich einen <code>DS</code>-Record in der Hauptzone.</p>
+</div>
+<div class="item" data-s><h3>Zertifikate per DNS bestätigen</h3>
+<p>Die Zertifizierungsstelle verlangt einen bestimmten Record als Beweis, dass dir die Domain gehört.</p>
+<p class="aws"><b>In AWS</b>ACM gibt einen <code>CNAME</code> vor. Solange er stehen bleibt und das Zertifikat genutzt wird, erneuert ACM es selbst.</p>
+<pre data-l="tf">resource "aws_acm_certificate" "web" {
+  region                    = "us-east-1" # Pflicht für CloudFront
+  domain_name               = local.domain
+  subject_alternative_names = ["www.${local.domain}"]
+  validation_method         = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_route53_record" "cert" {
+  for_each = {
+    for o in aws_acm_certificate.web.domain_validation_options : o.domain_name =&gt; o
+  }
+
+  zone_id = aws_route53_zone.main.zone_id
+  name    = each.value.resource_record_name
+  type    = each.value.resource_record_type
+  records = [each.value.resource_record_value]
+  ttl     = 300
+}
+
+resource "aws_acm_certificate_validation" "web" {
+  region                  = "us-east-1"
+  certificate_arn         = aws_acm_certificate.web.arn
+  validation_record_fqdns = [for r in aws_route53_record.cert : r.fqdn]
+}</pre>
+<p class="note"><b>Besonders beachten</b>Lösche den Prüf-<code>CNAME</code> nicht nach der Ausstellung. ACM-Zertifikate gelten seit Februar 2026 nur noch 198 Tage, eine fehlende Erneuerung fällt also schneller auf. Das Zertifikat für den Load Balancer legst du separat in <code>eu-central-1</code> an.</p>
+</div>
+</section>
+
+<section id="security"><h2>Security</h2>
+<div class="item" data-s><h3>Registrar-Zugang schützen</h3>
+<p>Wer den Registrar-Zugang hat, kontrolliert Website, Mail und Zertifikate. Aktiviere Zwei-Faktor-Anmeldung, Transfersperre und automatische Verlängerung. Nutze eine Kontaktadresse, die nicht an der eigenen Domain hängt. Für besonders wichtige Domains bieten manche Registrare einen Registry Lock, bei dem jede Änderung von Hand bestätigt wird.</p>
+<p class="aws"><b>In AWS</b>Halte produktive Zonen in einem eigenen Konto mit wenigen Zugängen. Liegt auch die Registrierung bei AWS, aktiviere dort die Transfersperre.</p>
+</div>
+<div class="item" data-s><h3>Rechte eng fassen</h3>
+<p>Automatisierungen brauchen selten die ganze Zone. Ein Zertifikats-Bot etwa ändert nur einen einzigen TXT-Record.</p>
+<p class="aws"><b>In AWS</b>IAM-Bedingungen beschränken Schreibrechte auf Namen, Typen und Aktionen.</p>
+<pre data-l="tf">data "aws_iam_policy_document" "acme" {
+  statement {
+    actions   = ["route53:ChangeResourceRecordSets"]
+    resources = [aws_route53_zone.main.arn]
+
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "route53:ChangeResourceRecordSetsNormalizedRecordNames"
+      values   = ["_acme-challenge.${local.domain}"]
+    }
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "route53:ChangeResourceRecordSetsRecordTypes"
+      values   = ["TXT"]
+    }
+  }
+  statement {
+    actions   = ["route53:GetChange"]
+    resources = ["arn:aws:route53:::change/*"]
+  }
+}</pre>
+<p class="note"><b>Besonders beachten</b>Schreibe Namen in der Bedingung klein und ohne Punkt am Ende, Typen groß. Sonderzeichen brauchen einen Oktalcode, aus <code>*</code> wird <code>\052</code>.</p>
+</div>
+<div class="item" data-s><h3>CAA: Zertifikate nur von bekannten Stellen</h3>
+<p>Ohne CAA darf jede öffentliche Zertifizierungsstelle für deine Domain ausstellen. Der Record gilt auch für alle Subdomains ohne eigenen CAA-Record.</p>
+<p class="aws"><b>In AWS</b>Für ACM muss mindestens einer dieser Werte erlaubt sein: <code>amazon.com</code>, <code>amazontrust.com</code>, <code>awstrust.com</code>, <code>amazonaws.com</code>.</p>
+<pre data-l="tf">resource "aws_route53_record" "caa" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = local.domain
+  type    = "CAA"
+  ttl     = 3600
+  records = [
+    "0 issue \"amazon.com\"",
+    "0 issuewild \"amazon.com\"",
+    "0 iodef \"mailto:security@${local.domain}\"",
+  ]
+}</pre>
+<p class="note"><b>Besonders beachten</b>Prüfe vorher, wer sonst Zertifikate ausstellt, etwa Let’s Encrypt (<code>letsencrypt.org</code>) oder ein SaaS-Anbieter mit deiner Subdomain. Fehlt er, scheitert dort die nächste Erneuerung.</p>
+</div>
+<div class="item" data-s><h3>DNSSEC: Antworten signieren</h3>
+<p>DNSSEC signiert die Records. Prüfende Resolver erkennen dadurch gefälschte Antworten. Der <code>DS</code>-Record beim Registrar verankert den Schlüssel in der übergeordneten Zone. DNSSEC verschlüsselt nichts.</p>
+<p class="aws"><b>In AWS</b>Route 53 signiert mit einem KMS-Schlüssel, den du verwaltest: asymmetrisch, <code>ECC_NIST_P256</code>, in <code>us-east-1</code>.</p>
+<pre data-l="tf">resource "aws_kms_key" "dnssec" {
+  region                   = "us-east-1"
+  description              = "DNSSEC ${local.domain}"
+  customer_master_key_spec = "ECC_NIST_P256"
+  key_usage                = "SIGN_VERIFY"
+  deletion_window_in_days  = 30
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "Admin"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "Route53Sign"
+        Effect    = "Allow"
+        Principal = { Service = "dnssec-route53.amazonaws.com" }
+        Action    = ["kms:DescribeKey", "kms:GetPublicKey", "kms:Sign"]
+        Resource  = "*"
+        Condition = {
+          StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.current.account_id }
+          ArnLike      = { "aws:SourceArn" = "arn:aws:route53:::hostedzone/*" }
+        }
+      },
+      {
+        Sid       = "Route53Grant"
+        Effect    = "Allow"
+        Principal = { Service = "dnssec-route53.amazonaws.com" }
+        Action    = "kms:CreateGrant"
+        Resource  = "*"
+        Condition = { Bool = { "kms:GrantIsForAWSResource" = "true" } }
+      },
+    ]
+  })
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_route53_key_signing_key" "main" {
+  hosted_zone_id             = aws_route53_zone.main.id
+  key_management_service_arn = aws_kms_key.dnssec.arn
+  name                       = "ksk1"
+}
+
+resource "aws_route53_hosted_zone_dnssec" "main" {
+  hosted_zone_id = aws_route53_key_signing_key.main.hosted_zone_id
+}
+
+# Diesen Wert beim Registrar eintragen, aber erst nach der Wartezeit
+output "ds_record" {
+  value = aws_route53_key_signing_key.main.ds_record
+}</pre>
+<p><strong>Einschalten</strong></p><ol><li>Höchste TTL der Zone auf 3600 senken und die alte TTL abwarten.</li><li>Signierung einschalten. Danach mindestens die bisher höchste TTL warten, damit unsignierte Antworten verschwinden.</li><li><code>DS</code>-Record beim Registrar eintragen, Algorithmus 13, Digest-Typ 2.</li><li>Mit <code>dig +dnssec</code> prüfen und zwei Wochen beobachten.</li></ol>
+<p><strong>Ausschalten</strong></p><ol><li><code>DS</code>-Record beim Registrar entfernen.</li><li>Warten, bis die TTL des <code>DS</code>-Records abgelaufen ist.</li><li>Erst jetzt die Signierung beenden.</li></ol>
+<p class="note"><b>Besonders beachten</b>Falsche Reihenfolge oder ein gelöschter KMS-Schlüssel macht die Domain für prüfende Resolver unerreichbar. Lege Alarme auf die Metriken <code>DNSSECInternalFailure</code> und <code>DNSSECKeySigningKeysNeedingAction</code> an. Der KMS-Schlüssel kostet laufend Geld. Dass deine VPC fremde Signaturen prüft, ist eine eigene Einstellung am VPC Resolver.</p>
+</div>
+<div class="item" data-s><h3>Subdomain-Takeover verhindern</h3>
+<p>Zeigt ein Record auf eine gelöschte Ressource, kann jemand anderes sie unter demselben Namen neu anlegen und unter deiner Domain Inhalte ausliefern.</p>
+<p class="aws"><b>In AWS</b>Gefährdet sind vor allem Verweise auf gelöschte S3-Website-Buckets, Elastic-Beanstalk-Umgebungen, freigegebene Elastic IPs und Zonen, deren Delegation stehen blieb. Route 53 sperrt nach dem Löschen einer Zone deren Nameserver für gleichnamige neue Zonen, deckt damit aber nur diesen einen Fall ab.</p>
+<pre data-l="sh"># Alle CNAME- und NS-Verweise zur Durchsicht auflisten
+aws route53 list-resource-record-sets --hosted-zone-id Z0123456789ABC \
+  --query "ResourceRecordSets[?Type=='CNAME' || Type=='NS'].[Name,Type,ResourceRecords[].Value|join(' ',@)]" \
+  --output table</pre>
+<p class="note"><b>Besonders beachten</b>Reihenfolge beim Abbau: erst den DNS-Record löschen, die TTL abwarten, dann die Ressource entfernen. Beim Aufbau umgekehrt.</p>
+</div>
+<div class="item" data-s><h3>Abfragen und Änderungen protokollieren</h3>
+<p>Abfrageprotokolle helfen bei der Fehlersuche und zeigen auffällige Zugriffe. Ein Änderungsprotokoll zeigt, wer was geändert hat.</p>
+<p class="aws"><b>In AWS</b>Für öffentliche Zonen schreibt Route 53 in eine Log-Gruppe in <code>us-east-1</code>. Änderungen erfasst CloudTrail.</p>
+<pre data-l="tf">resource "aws_cloudwatch_log_group" "dns" {
+  region            = "us-east-1"
+  name              = "/aws/route53/${local.domain}"
+  retention_in_days = 30
+}
+
+data "aws_iam_policy_document" "dns_log" {
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.dns.arn}:*"]
+    principals {
+      type        = "Service"
+      identifiers = ["route53.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_cloudwatch_log_resource_policy" "dns" {
+  region          = "us-east-1"
+  policy_name     = "route53-query-logging"
+  policy_document = data.aws_iam_policy_document.dns_log.json
+}
+
+resource "aws_route53_query_log" "main" {
+  depends_on               = [aws_cloudwatch_log_resource_policy.dns]
+  cloudwatch_log_group_arn = aws_cloudwatch_log_group.dns.arn
+  zone_id                  = aws_route53_zone.main.zone_id
+}</pre>
+<p class="note"><b>Besonders beachten</b>Du siehst nur Anfragen, die Resolver nicht aus dem Zwischenspeicher beantworten. Abfragen aus deinen VPCs protokolliert der VPC Resolver getrennt. Die Logs enthalten IP-Adressen von Resolvern oder Netzbereichen und kosten nach Datenmenge.</p>
+</div>
+<div class="item" data-s><h3>Weitere Bausteine</h3>
+<div class="scroll"><table><thead><tr><th>Baustein</th><th>Wann er sich lohnt</th></tr></thead><tbody>
+<tr data-s><td>Resolver DNS Firewall</td><td>Sperrt für Rechner in der VPC Abfragen an unerwünschte Domains. Sinnvoll bei erhöhtem Schutzbedarf und gegen Datenabfluss über DNS.</td></tr>
+<tr data-s><td>Advanced Hosted Zones</td><td>Kostenpflichtige Stufe seit November 2026. Kann das Löschen noch abgefragter Records verhindern und führt eine Änderungshistorie. Interessant für kritische Zonen mit vielen Beteiligten.</td></tr>
+<tr data-s><td>Zonentransfer (AXFR)</td><td>Bei eigenen Nameservern auf bekannte Adressen beschränken. Route 53 bietet ihn nicht an.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="email"><h2>E-Mail</h2>
+<div class="scroll"><table><thead><tr><th>Eintrag</th><th>Frage, die er beantwortet</th><th>Name im Beispiel</th></tr></thead><tbody>
+<tr data-s><td>MX</td><td>Wohin mit Mail an diese Domain?</td><td><code>example.com</code></td></tr>
+<tr data-s><td>SPF</td><td>Welche Server dürfen mit dieser Absenderadresse im Umschlag senden?</td><td><code>example.com</code>, <code>bounce.mail.example.com</code></td></tr>
+<tr data-s><td>DKIM</td><td>Ist die Mail unverändert und von dieser Domain signiert?</td><td><code>selector1._domainkey.example.com</code></td></tr>
+<tr data-s><td>DMARC</td><td>Passt das zur sichtbaren Absenderadresse, und was passiert sonst?</td><td><code>_dmarc.example.com</code></td></tr>
+<tr data-s><td>MTA-STS</td><td>Muss die Zustellung verschlüsselt erfolgen?</td><td><code>_mta-sts.example.com</code></td></tr>
+<tr data-s><td>TLS-RPT</td><td>Wohin gehen Berichte über Verschlüsselungsfehler?</td><td><code>_smtp._tls.example.com</code></td></tr>
+</tbody></table></div>
+<div class="item" data-s><h3>MX und DKIM für Microsoft 365</h3>
+<p>Der <code>MX</code> legt fest, wer Mail annimmt. Für DKIM veröffentlichst du zwei <code>CNAME</code>-Records, damit Microsoft die Schlüssel ohne dein Zutun wechseln kann.</p>
+<p class="aws"><b>In AWS</b>Alle Werte kommen aus dem Microsoft-Portal und werden in der Zone eingetragen.</p>
+<pre data-l="tf">resource "aws_route53_record" "mx" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = local.domain
+  type    = "MX"
+  ttl     = 3600
+  records = ["0 example-com.mail.protection.outlook.com"]
+}
+
+# Ziele exakt aus dem Defender-Portal übernehmen
+variable "m365_dkim" {
+  type = map(string)
+  default = {
+    selector1 = "selector1-example-com._domainkey.TENANT.n-v1.dkim.mail.microsoft"
+    selector2 = "selector2-example-com._domainkey.TENANT.n-v1.dkim.mail.microsoft"
+  }
+}
+
+resource "aws_route53_record" "m365_dkim" {
+  for_each = var.m365_dkim
+  zone_id  = aws_route53_zone.main.zone_id
+  name     = "${each.key}._domainkey.${local.domain}"
+  type     = "CNAME"
+  ttl      = 3600
+  records  = [each.value]
+}</pre>
+<p class="note"><b>Besonders beachten</b>Baue die DKIM-Ziele nicht selbst zusammen. Domains, die seit Mai 2025 hinzukamen, haben das Format <code>…dkim.mail.microsoft</code> mit einem zufälligen Buchstaben, ältere enden auf <code>onmicrosoft.com</code>. Danach DKIM im Defender-Portal einschalten, die Records allein genügen nicht. Auch der <code>MX</code> kann abweichen: Domains mit DNSSEC bei Microsoft nutzen <code>mx.microsoft</code>.</p>
+</div>
+<div class="item" data-s><h3>SPF</h3>
+<p>SPF prüft die Adresse im Umschlag (Return-Path), nicht die sichtbare Absenderadresse. Pro Name darf es nur <strong>einen</strong> SPF-Eintrag geben, mit höchstens 10 DNS-Abfragen durch <code>include</code>, <code>a</code>, <code>mx</code> und <code>redirect</code>.</p>
+<p class="aws"><b>In AWS</b>SES benutzt als Return-Path eine eigene Domain. <code>include:amazonses.com</code> gehört deshalb zur MAIL-FROM-Subdomain und <strong>nicht</strong> in den SPF-Eintrag am Apex. Dort steht nur Microsoft 365, siehe das Beispiel unter Record-Typen.</p>
+<p class="note"><b>Besonders beachten</b>Zwei SPF-Einträge unter einem Namen machen SPF ungültig. <code>-all</code> verbietet alle übrigen Absender, <code>~all</code> markiert sie nur als verdächtig. Solange du noch nicht alle sendenden Systeme kennst, nimm <code>~all</code>.</p>
+</div>
+<div class="item" data-s><h3>Versand über Amazon SES</h3>
+<p>Anwendungen sollten über eine eigene Subdomain senden, hier als <code>noreply@mail.example.com</code>. Probleme beim Massenversand schaden dann dem Ruf der normalen Postfächer weniger.</p>
+<p class="aws"><b>In AWS</b>SES braucht die bestätigte Domain mit drei DKIM-<code>CNAME</code>s und eine MAIL-FROM-Subdomain mit <code>MX</code> und SPF.</p>
+<pre data-l="tf">locals {
+  mail   = "mail.${local.domain}"
+  bounce = "bounce.mail.${local.domain}"
+}
+
+resource "aws_sesv2_email_identity" "mail" {
+  email_identity = local.mail
+}
+
+# Je nach Region und Identität verschieden, mit get-email-identity prüfen
+variable "ses_dkim_zone" {
+  type    = string
+  default = "dkim.amazonses.com"
+}
+
+resource "aws_route53_record" "ses_dkim" {
+  count   = 3
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "${aws_sesv2_email_identity.mail.dkim_signing_attributes[0].tokens[count.index]}._domainkey.${local.mail}"
+  type    = "CNAME"
+  ttl     = 3600
+  records = ["${aws_sesv2_email_identity.mail.dkim_signing_attributes[0].tokens[count.index]}.${var.ses_dkim_zone}"]
+}
+
+resource "aws_sesv2_email_identity_mail_from_attributes" "mail" {
+  email_identity         = aws_sesv2_email_identity.mail.email_identity
+  mail_from_domain       = local.bounce
+  behavior_on_mx_failure = "USE_DEFAULT_VALUE"
+}
+
+resource "aws_route53_record" "bounce_mx" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = local.bounce
+  type    = "MX"
+  ttl     = 3600
+  records = ["10 feedback-smtp.eu-central-1.amazonses.com"]
+}
+
+resource "aws_route53_record" "bounce_spf" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = local.bounce
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=spf1 include:amazonses.com ~all"]
+}</pre>
+<pre data-l="sh"># DKIM-Zone (SigningHostedZone) und Status prüfen
+aws sesv2 get-email-identity --email-identity mail.example.com \
+  --region eu-central-1 \
+  --query '{DKIM:DkimAttributes,MailFrom:MailFromAttributes}'</pre>
+<p class="note"><b>Besonders beachten</b>Neue Konten stecken in der SES-Sandbox und senden nur an bestätigte Adressen, bis AWS den Produktivzugang freigibt. Das gilt pro Region, ebenso Identität und DKIM. Die MAIL-FROM-Subdomain braucht genau einen <code>MX</code> und darf nicht für den Empfang dienen.</p>
+</div>
+<div class="item" data-s><h3>DMARC</h3>
+<p>DMARC verlangt, dass SPF <strong>oder</strong> DKIM bestanden ist und die geprüfte Domain zur sichtbaren Absenderadresse passt (Alignment). Standardmäßig reicht dieselbe Hauptdomain.</p>
+<div class="scroll"><table><thead><tr><th>Versand</th><th>SPF prüft</th><th>DKIM signiert</th><th>DMARC</th></tr></thead><tbody>
+<tr data-s><td>Microsoft 365</td><td><code>example.com</code></td><td><code>example.com</code></td><td>besteht über beide</td></tr>
+<tr data-s><td>SES mit MAIL FROM</td><td><code>bounce.mail.example.com</code></td><td><code>mail.example.com</code></td><td>besteht über beide</td></tr>
+<tr data-s><td>SES ohne MAIL FROM</td><td><code>amazonses.com</code>, passt nicht</td><td><code>mail.example.com</code></td><td>besteht nur über DKIM</td></tr>
+<tr data-s><td>Newsletter-Dienst ohne Einrichtung</td><td>Domain des Dienstes</td><td>Domain des Dienstes</td><td>fällt durch</td></tr>
+</tbody></table></div>
+<p class="aws"><b>In AWS</b>DMARC ist ein normaler TXT-Record, SES und Microsoft werten ihn nur aus. Bekommt <code>mail.example.com</code> einen eigenen Eintrag, kannst du dort früher streng werden als am Apex.</p>
+<pre data-l="tf"># Hauptdomain: zuerst nur beobachten
+resource "aws_route53_record" "dmarc" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_dmarc.${local.domain}"
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=DMARC1; p=none; rua=mailto:dmarc@${local.domain}"]
+}
+
+# Versand-Subdomain: nach Prüfung der Berichte auf reject
+resource "aws_route53_record" "dmarc_mail" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_dmarc.${local.mail}"
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=DMARC1; p=none; rua=mailto:dmarc@${local.domain}"]
+}</pre>
+<div class="scroll"><table><thead><tr><th>Stufe</th><th>Eintrag</th><th>Weiter, wenn</th></tr></thead><tbody>
+<tr data-s><td>1. Beobachten</td><td><code>p=none</code> mit <code>rua</code></td><td>mindestens einen Monat lang alle echten Absender bestehen</td></tr>
+<tr data-s><td>2. Spam-Ordner</td><td><code>p=quarantine</code></td><td>mindestens einen weiteren Monat lang niemand Mails vermisst</td></tr>
+<tr data-s><td>3. Abweisen</td><td><code>p=reject</code></td><td>Endstufe für Domains, von denen nur Anwendungen senden</td></tr>
+</tbody></table></div>
+<p class="note"><b>Besonders beachten</b>Für Domains mit persönlichen Postfächern rät der Standard von <code>p=reject</code> ab, wenn Nutzer an Mailinglisten schreiben. Listen verändern Mails und lassen sie durchfallen. Dort ist <code>p=quarantine</code> oft die richtige Endstufe. Verlasse dich vor <code>p=reject</code> nie auf SPF allein, denn es bricht bei Weiterleitungen.</p>
+<p>Seit Mai 2026 gilt RFC 9989 statt RFC 7489. <code>pct</code> entfällt, zum Testen dient <code>t=y</code> (die Richtlinie wirkt dann eine Stufe milder). Neu ist <code>np</code> für Subdomains, die es nicht gibt. Gehen Berichte an eine fremde Domain, muss diese mit einem TXT-Record <code>example.com._report._dmarc.&lt;fremde Domain&gt;</code> zustimmen.</p>
+</div>
+<div class="item" data-s><h3>Domains ohne Mail absichern</h3>
+<p>Auch ungenutzte Domains lassen sich als Absender fälschen. Drei Einträge schließen das aus, hier ohne Beobachtungsphase.</p>
+<p class="aws"><b>In AWS</b>Für jede geparkte Domain eine Zone mit denselben drei Records. Das eignet sich gut als Terraform-Modul.</p>
+<pre data-l="tf">resource "aws_route53_zone" "parked" {
+  name = "example.org"
+}
+
+locals {
+  no_mail = {
+    spf   = { name = "", type = "TXT", value = "v=spf1 -all" }
+    mx    = { name = "", type = "MX", value = "0 ." }
+    dmarc = { name = "_dmarc", type = "TXT", value = "v=DMARC1; p=reject" }
+  }
+}
+
+resource "aws_route53_record" "no_mail" {
+  for_each = local.no_mail
+  zone_id  = aws_route53_zone.parked.zone_id
+  name     = each.value.name
+  type     = each.value.type
+  ttl      = 3600
+  records  = [each.value.value]
+}</pre>
+</div>
+<div class="item" data-s><h3>MTA-STS und TLS-RPT</h3>
+<p>MTA-STS weist sendende Server an, nur verschlüsselt und an die genannten Mailserver zuzustellen. TLS-RPT liefert Berichte über Fehler dabei. MTA-STS braucht einen TXT-Record und eine Datei unter <code>https://mta-sts.example.com/.well-known/mta-sts.txt</code>:</p>
+<pre data-l="txt">version: STSv1
+mode: testing
+mx: example-com.mail.protection.outlook.com
+max_age: 604800</pre>
+<p class="aws"><b>In AWS</b>Die Datei liegt in S3 hinter CloudFront. Dafür brauchst du ein Zertifikat für <code>mta-sts.example.com</code> in <code>us-east-1</code> und einen Alias-Record wie bei der Website.</p>
+<pre data-l="tf">resource "aws_route53_record" "mta_sts" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_mta-sts.${local.domain}"
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=STSv1; id=20261230"] # bei jeder Änderung der Datei erhöhen
+}
+
+resource "aws_route53_record" "tls_rpt" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_smtp._tls.${local.domain}"
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=TLSRPTv1; rua=mailto:tls@${local.domain}"]
+}</pre>
+<p class="note"><b>Besonders beachten</b>Beginne mit <code>mode: testing</code> und wechsle erst nach sauberen Berichten auf <code>enforce</code>. Ändert sich dein <code>MX</code>, nimm den neuen Namen vorher in die Datei auf. Andere Server stellen sonst nicht mehr zu.</p>
+</div>
+<div class="item" data-s><h3>BIMI und DANE</h3>
+<div class="scroll"><table><thead><tr><th>Verfahren</th><th>Einschätzung</th></tr></thead><tbody>
+<tr data-s><td>BIMI</td><td>Zeigt dein Logo im Postfach. Setzt DMARC mit <code>quarantine</code> oder <code>reject</code> voraus, große Anbieter verlangen ein kostenpflichtiges Zertifikat. Lohnt sich für bekannte Marken mit viel Kundenmail.</td></tr>
+<tr data-s><td>DANE</td><td>Sichert die Verschlüsselung über <code>TLSA</code>-Records und braucht DNSSEC. Microsoft 365 unterstützt es über neue <code>MX</code>-Ziele unter <code>mx.microsoft</code>. Lohnt sich, wenn DNSSEC ohnehin aktiv ist oder Vorgaben es verlangen.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="intern"><h2>Internes DNS</h2>
+<div class="item" data-s><h3>Private Hosted Zone</h3>
+<p>Interne Namen sollen nur im eigenen Netz auflösbar sein. Nimm dafür eine Subdomain, die dir gehört, etwa <code>int.example.com</code>, oder die für private Netze reservierte Endung <code>.internal</code>. Vermeide <code>.local</code>, das ist für mDNS vergeben, und erfundene Endungen.</p>
+<p class="aws"><b>In AWS</b>Eine private Zone gilt nur in den VPCs, denen du sie zuordnest.</p>
+<pre data-l="tf">resource "aws_route53_zone" "internal" {
+  name = "int.${local.domain}"
+
+  vpc {
+    vpc_id = aws_vpc.main.id
+  }
+
+  lifecycle {
+    ignore_changes = [vpc] # weitere VPCs über aws_route53_zone_association
+  }
+}
+
+resource "aws_route53_record" "db" {
+  zone_id = aws_route53_zone.internal.zone_id
+  name    = "db.int.${local.domain}"
+  type    = "CNAME"
+  ttl     = 60
+  records = [aws_db_instance.main.address]
+}</pre>
+<p class="note"><b>Besonders beachten</b>In der VPC müssen <code>enableDnsSupport</code> und <code>enableDnsHostnames</code> aktiv sein. DNSSEC-Signierung gibt es nur für öffentliche Zonen. Für öffentliche ACM-Zertifikate muss der Prüf-Record in der öffentlichen Zone stehen, auch wenn der Dienst intern ist.</p>
+</div>
+<div class="item" data-s><h3>Split-Horizon: ein Name, zwei Antworten</h3>
+<p>Dieselbe Domain liefert innen andere Adressen als außen, zum Beispiel für <code>api.example.com</code>.</p>
+<p class="aws"><b>In AWS</b>Dazu legst du eine öffentliche und eine private Zone mit demselben Namen an. In der VPC gewinnt die private, bei Überschneidungen die mit dem genauesten Namen.</p>
+<p class="note"><b>Besonders beachten</b>Fehlt ein Name in der privaten Zone, lautet die Antwort <code>NXDOMAIN</code>. Der VPC Resolver sieht <strong>nicht</strong> in der öffentlichen Zone nach. Trage alle benötigten Namen doppelt ein oder nutze gleich <code>int.example.com</code>. Seit November 2026 gibt es einen Rückgriff auf öffentliches DNS, aber nur in kostenpflichtigen Advanced Hosted Zones.</p>
+</div>
+<div class="item" data-s><h3>Mehrere Konten</h3>
+<p class="aws"><b>In AWS</b>Das Konto mit der Zone erteilt pro VPC eine Freigabe, das Konto mit der VPC nimmt sie an. Bei vielen VPCs bündeln Route 53 Profiles Zonen und Regeln, die du über AWS RAM teilst.</p>
+<pre data-l="sh"># 1. Im Konto der Zone
+aws route53 create-vpc-association-authorization \
+  --hosted-zone-id Z0123456789ABC \
+  --vpc VPCRegion=eu-central-1,VPCId=vpc-0abc123
+
+# 2. Im Konto der VPC
+aws route53 associate-vpc-with-hosted-zone \
+  --hosted-zone-id Z0123456789ABC \
+  --vpc VPCRegion=eu-central-1,VPCId=vpc-0abc123</pre>
+<p class="note"><b>Besonders beachten</b>Die Console bietet diese kontoübergreifende Zuordnung nicht an, du brauchst CLI, API oder Terraform.</p>
+</div>
+<div class="item" data-s><h3>Verbindung zum Firmennetz</h3>
+<p class="aws"><b>In AWS</b>Resolver-Endpoints verbinden beide Seiten: <strong>Inbound</strong> lässt das Firmennetz private AWS-Namen auflösen, <strong>Outbound</strong> leitet Abfragen für Firmendomains per Regel an eigene DNS-Server.</p>
+<p class="note"><b>Besonders beachten</b>Voraussetzung ist eine Verbindung per VPN oder Direct Connect. Endpoints kosten je Netzwerkschnittstelle und Stunde, und du brauchst mindestens zwei Schnittstellen. Teile sie über Konten hinweg. Eine Weiterleitungsregel hat Vorrang vor einer gleichnamigen privaten Zone.</p>
+</div>
+</section>
+
+<section id="umzug"><h2>Umzug zu Route 53</h2>
+<div data-s><p>Für eine Domain, die schon in Betrieb ist. Plane mehrere Tage ein, die meiste Zeit davon ist Warten.</p>
+<ol><li><strong>Bestand aufnehmen.</strong> Zonendatei beim alten Anbieter exportieren. Achte auf Records, die er automatisch erzeugt, und auf Mail, die am DNS-Paket hängt.</li><li><strong>Zone in Route 53 anlegen</strong> und alle Records übernehmen, außer <code>NS</code> und <code>SOA</code> am Apex.</li><li><strong>Vergleichen.</strong> Beide Nameserver direkt abfragen, siehe Skript unten.</li><li><strong>DNSSEC abschalten,</strong> falls aktiv: zuerst den <code>DS</code>-Record beim Registrar entfernen, dessen TTL abwarten (AWS rät zu bis zu drei Tagen), dann die Signierung beim alten Anbieter beenden.</li><li><strong>TTL der <code>NS</code>-Records senken</strong> auf 60 bis 900 Sekunden, beim alten Anbieter und in Route 53. Danach zwei Tage warten, damit die alten Werte überall abgelaufen sind.</li><li><strong>Nameserver beim Registrar umstellen</strong> auf die vier Werte aus Route 53.</li><li><strong>Beide Zonen parallel betreiben.</strong> In dieser Zeit keine Änderungen, oder jede in beiden Zonen. Website, Mail und Zertifikate prüfen.</li><li><strong>Abschließen.</strong> NS-TTL wieder auf 172800 setzen, DNSSEC in Route 53 einschalten, neuen <code>DS</code>-Record eintragen, erst dann die alte Zone löschen.</li></ol>
+<pre data-l="sh"># Alten und neuen Nameserver vergleichen, keine Ausgabe heißt gleich
+ALT=ns1.alter-anbieter.example
+NEU=ns-123.awsdns-45.com
+for n in example.com www.example.com api.example.com _dmarc.example.com; do
+  for t in A AAAA MX TXT CNAME CAA; do
+    diff &lt;(dig +short @$ALT $n $t | sort) &lt;(dig +short @$NEU $n $t | sort) \
+      &gt; /dev/null || echo "Unterschied: $n $t"
+  done
+done</pre>
+<p class="note"><b>Besonders beachten</b>Die TTL der <code>NS</code>-Records in der Zone der Endung (<code>.com</code>, <code>.de</code>) bestimmt deren Betreiber, nicht du. Bei CDN- und Load-Balancer-Zielen können sich die Adressen auch ohne Fehler unterscheiden. Bleibt die alte <code>DS</code> stehen, ist die Domain nach dem Umzug für viele Nutzer nicht erreichbar.</p>
+</div>
+</section>
+
+<section id="pruefen"><h2>Prüfen</h2>
+<div class="item" data-s><h3>Mit dig</h3>
+<pre data-l="sh">dig +short example.com A                       # nur die Antwort
+dig +trace example.com                         # Weg ab den Root-Servern
+dig @1.1.1.1 example.com MX                    # bestimmten Resolver fragen
+dig @ns-123.awsdns-45.com example.com SOA      # Nameserver direkt, ohne Cache
+dig +short example.com DS                      # DNSSEC beim Registrar verankert?
+dig +dnssec @1.1.1.1 example.com               # Flag "ad" heißt: Signatur geprüft
+dig +short example.com CAA
+dig +short example.com TXT                     # SPF und Nachweise
+dig +short _dmarc.example.com TXT
+dig +short selector1._domainkey.example.com CNAME</pre>
+<p>Unter Windows geht es ohne Zusatzprogramm: <code>Resolve-DnsName example.com -Type MX</code>.</p>
+</div>
+<div class="item" data-s><h3>Mit der AWS CLI</h3>
+<pre data-l="sh"># Antwort von Route 53, auch bevor der Registrar umgestellt ist
+aws route53 test-dns-answer --hosted-zone-id Z0123456789ABC \
+  --record-name www.example.com --record-type A
+
+# Änderung überall angekommen? PENDING oder INSYNC
+aws route53 get-change --id C0123456789ABC
+
+# DNSSEC-Zustand
+aws route53 get-dnssec --hosted-zone-id Z0123456789ABC
+
+# Zertifikat: Status und Prüf-Records
+aws acm describe-certificate --region us-east-1 --certificate-arn ARN \
+  --query 'Certificate.DomainValidationOptions'</pre>
+</div>
+<div class="item" data-s><h3>Mail testen</h3>
+<p>Schicke aus jedem System eine Mail an ein externes Postfach und lies im Quelltext die Zeile <code>Authentication-Results</code>. Dort sollten <code>spf=pass</code>, <code>dkim=pass</code> und <code>dmarc=pass</code> stehen. Prüfe zusätzlich, ob die DKIM-Domain (<code>header.d</code>) deine eigene ist.</p>
+</div>
+</section>
+
+<section id="fehler"><h2>Typische Fehler</h2>
+<div class="scroll"><table><thead><tr><th>Symptom</th><th>Ursache</th><th>Lösung</th></tr></thead><tbody>
+<tr data-s><td><code>SERVFAIL</code>, nur bei manchen Nutzern</td><td>DNSSEC defekt, oft ein alter <code>DS</code>-Record nach einem Umzug.</td><td>Mit <code>dig +cd</code> gegenprüfen. Klappt es damit, den <code>DS</code>-Record beim Registrar berichtigen.</td></tr>
+<tr data-s><td><code>NXDOMAIN</code> trotz vorhandenem Record</td><td>Doppelte Hosted Zone, falsche Nameserver oder Negative Caching.</td><td>Nameserver aus <code>dig +trace</code> mit der Zone vergleichen, sonst 15 Minuten warten.</td></tr>
+<tr data-s><td>Name löst außen auf, in der VPC nicht</td><td>Eine private Zone gleichen Namens überdeckt die öffentliche.</td><td>Record in der privaten Zone ergänzen.</td></tr>
+<tr data-s><td>Änderung ist nicht sichtbar</td><td>Alte TTL läuft noch.</td><td>Autoritativen Nameserver direkt fragen, dann abwarten.</td></tr>
+<tr data-s><td><code>CNAME</code> am Apex wird abgelehnt</td><td>Verstößt gegen den Standard.</td><td>Alias-Record verwenden.</td></tr>
+<tr data-s><td>ACM bleibt auf „Pending validation“</td><td>Prüf-<code>CNAME</code> fehlt, enthält die Domain doppelt oder steht in der falschen Zone.</td><td>Mit <code>dig</code> prüfen, ob der Name genau so auflöst.</td></tr>
+<tr data-s><td>ACM meldet einen CAA-Fehler</td><td>CAA erlaubt Amazon nicht.</td><td><code>0 issue "amazon.com"</code> ergänzen.</td></tr>
+<tr data-s><td>Zertifikat fehlt in der CloudFront-Auswahl</td><td>Es liegt nicht in <code>us-east-1</code>.</td><td>Dort neu anfordern.</td></tr>
+<tr data-s><td>SPF meldet <code>permerror</code></td><td>Zwei SPF-Einträge oder mehr als 10 Abfragen.</td><td>Zusammenführen, ungenutzte <code>include</code> entfernen, Dienste auf Subdomains verteilen.</td></tr>
+<tr data-s><td>DKIM bleibt bei SES auf „Pending“</td><td>Records in falscher Zone, falsche DKIM-Zone oder andere Region.</td><td>Werte mit <code>get-email-identity</code> in der sendenden Region vergleichen.</td></tr>
+<tr data-s><td>SPF und DKIM bestehen, DMARC nicht</td><td>Die geprüften Domains passen nicht zum sichtbaren Absender.</td><td>Eigene DKIM-Domain und MAIL FROM beim Versanddienst einrichten.</td></tr>
+<tr data-s><td>Terraform meldet „already exists“</td><td>Record wurde von Hand oder in einer zweiten Ressource angelegt.</td><td>Mit <code>terraform import</code> übernehmen, TXT-Werte in einer Ressource bündeln.</td></tr>
+</tbody></table></div>
+</section>
+
+<footer>Stand: Dezember 2026. Preise stehen auf der <a href="https://aws.amazon.com/route53/pricing/">Preisseite von Route 53</a>.<br>Quellen: <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html">Record-Typen</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-in-use.html">Umzug</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-enable-signing.html">DNSSEC einschalten</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-disable.html">DNSSEC ausschalten</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-cmk-requirements.html">KMS für DNSSEC</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/specifying-conditions-route53.html">IAM-Bedingungen</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/protection-from-dangling-dns.html">verwaiste Delegationen</a>, <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.html">private Zonen</a>, <a href="https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html">ACM</a>, <a href="https://docs.aws.amazon.com/ses/latest/dg/mail-from.html">SES MAIL FROM</a>, <a href="https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dmarc.html">SES und DMARC</a>, <a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure">DKIM in Microsoft 365</a>, <a href="https://datatracker.ietf.org/doc/html/rfc7208">RFC 7208 (SPF)</a>, <a href="https://datatracker.ietf.org/doc/html/rfc9989">RFC 9989 (DMARC)</a>, <a href="https://datatracker.ietf.org/doc/html/rfc8461">RFC 8461 (MTA-STS)</a>, <a href="https://datatracker.ietf.org/doc/html/rfc8659">RFC 8659 (CAA)</a></footer>
+</main>
+<script>
+(() => {
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const $ = id => document.getElementById(id);
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let domain = 'example.com';
+  const fill = s => s.replaceAll('example.com', domain).replaceAll('example-com', domain.replaceAll('.', '-'));
+
+  // Codeblöcke: Vorlage merken, damit die eigene Domain jederzeit einsetzbar ist
+  const blocks = $$('pre').map(pre => {
+    const raw = pre.textContent.trim(), code = document.createElement('code');
+    pre.tabIndex = 0;
+    pre.replaceChildren(code);
+    const box = document.createElement('div');
+    box.className = 'code';
+    pre.replaceWith(box);
+    box.append(pre);
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Kopieren';
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(fill(raw)); b.textContent = 'Kopiert'; }
+      catch { getSelection().selectAllChildren(pre); b.textContent = 'Markiert, Strg+C'; }
+      setTimeout(() => b.textContent = 'Kopieren', 1500);
+    };
+    box.append(b);
+    return { code, raw, tf: pre.dataset.l === 'tf' };
+  });
+  const inline = $$('main code').filter(c => !c.closest('pre') && c.textContent.includes('example.com'))
+    .map(code => ({ code, raw: code.textContent }));
+
+  function render() {
+    blocks.forEach(({ code, raw, tf }) => {
+      code.innerHTML = fill(raw).split('\n').map(line => {
+        const i = line.search(/(^|\s)# /);
+        let h = esc(i < 0 ? line : line.slice(0, i));
+        if (tf) h = h.replace(/^(resource|data|variable|output|locals|provider)\b/, '<span class="k">$1</span>');
+        return h + (i < 0 ? '' : `<span class="c">${esc(line.slice(i))}</span>`);
+      }).join('\n');
+    });
+    inline.forEach(({ code, raw }) => code.textContent = fill(raw));
+  }
+
+  // Eigene Domain
+  const hint = $('domout').textContent;
+  $('dom').oninput = e => {
+    const v = e.target.value.trim();
+    let host = '';
+    // Der URL-Parser wandelt Umlaute in Punycode um
+    try { host = new URL('http://' + v.replace(/^https?:\/\//i, '')).hostname.replace(/\.$/, ''); } catch {}
+    const ok = host.length <= 253 && /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(host);
+    domain = ok ? host : 'example.com';
+    $('domout').textContent = !v ? hint : ok ? `Beispiele zeigen jetzt ${host}.` : 'Noch keine gültige Domain, Beispiele zeigen example.com.';
+    render();
+  };
+
+  // Suche: alle Wörter müssen im selben Eintrag vorkommen
+  const q = $('q'), items = $$('[data-s]');
+  function search() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    items.forEach(el => {
+      // Tabellenzeilen innerhalb eines Eintrags bleiben zusammen mit ihm sichtbar
+      const t = (el.parentElement.closest('.item') || el).textContent.toLowerCase();
+      el.hidden = !words.every(w => t.includes(w));
+    });
+    $$('.scroll').forEach(s => { const r = $$('tr[data-s]', s); s.hidden = r.length > 0 && r.every(x => x.hidden); });
+    let any = false;
+    $$('section').forEach(s => { s.hidden = !$$('[data-s]', s).some(x => !x.hidden); any ||= !s.hidden; });
+    $('none').hidden = any;
+  }
+  q.oninput = search;
+  // Ein Sprung per Navigation hebt die Suche auf
+  $$('nav a').forEach(a => a.onclick = () => { q.value = ''; search(); });
+  render();
+})();
+</script>
+</body>
+</html>
